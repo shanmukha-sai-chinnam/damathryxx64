@@ -172,7 +172,7 @@
       enable = true;
       settings = {
         add_newline = true;
-        scan_timeout = 50;
+        scan_timeout = 500;
         directory = {
           truncation_length = 4;
           truncate_to_repo = true;
