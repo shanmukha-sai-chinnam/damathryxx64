@@ -25,6 +25,17 @@
     done
   '';
 
+  cleanStaleCcrPid = pkgs.writeShellScript "clean-stale-ccr-pid" ''
+    set -eu
+    PID_FILE="$HOME/.claude-code-router/.claude-code-router.pid"
+    if [ -f "$PID_FILE" ]; then
+      PID="$(${pkgs.coreutils}/bin/tr -d '[:space:]' < "$PID_FILE" 2>/dev/null || true)"
+      if [ -z "$PID" ] || [ ! -r "/proc/$PID/cmdline" ] || ! ${pkgs.gnugrep}/bin/grep -qa "claude-code-router" "/proc/$PID/cmdline"; then
+        ${pkgs.coreutils}/bin/rm -f "$PID_FILE"
+      fi
+    fi
+  '';
+
   # ── Specify CLI Installer (GitHub Spec-Kit) ───────────────────────────
   # Installs specify-cli via uv tool if not already present.
   specifyCliInstaller = pkgs.writeShellScript "specify-cli-install" ''
@@ -215,6 +226,7 @@ in {
       ConditionUser = "!root";
     };
     serviceConfig = {
+      ExecStartPre = "${cleanStaleCcrPid}";
       ExecStart = "${pkgs.claude-code-router}/bin/ccr start";
       Restart = "on-failure";
       RestartSec = "5s";
