@@ -1,4 +1,30 @@
-{pkgs, ...}: let
+{
+  pkgs,
+  values ? (import ../../lib/values.nix),
+  ...
+}: let
+  # ── Shared Gemini API Key Resolver ──────────────────────────────────────
+  resolveGeminiApiKey = pkgs.writeShellScript "resolve-gemini-api-key" ''
+    set -euo pipefail
+    ENV_FILE="${values.paths.workspace_root}/nether-ward/.env"
+    if [ -f "$ENV_FILE" ]; then
+      K="$(${pkgs.gnugrep}/bin/grep -E '^GEMINI_API_KEY=' "$ENV_FILE" | ${pkgs.coreutils}/bin/cut -d '=' -f2- | ${pkgs.coreutils}/bin/tr -d '" ' || true)"
+      if [ -n "$K" ]; then
+        printf '%s' "$K"
+        exit 0
+      fi
+    fi
+    for key_file in "$HOME/.gemini/api_key" "$HOME/.config/gemini/api_key"; do
+      if [ -f "$key_file" ]; then
+        K="$(${pkgs.coreutils}/bin/tr -d '\r\n ' < "$key_file" 2>/dev/null || true)"
+        if [ -n "$K" ]; then
+          printf '%s' "$K"
+          exit 0
+        fi
+      fi
+    done
+  '';
+
   # ── Specify CLI Installer (GitHub Spec-Kit) ───────────────────────────
   # Installs specify-cli via uv tool if not already present.
   specifyCliInstaller = pkgs.writeShellScript "specify-cli-install" ''
@@ -83,17 +109,9 @@
     export ANTHROPIC_API_KEY="''${ANTHROPIC_API_KEY:-test}"
 
     if [ -z "''${GEMINI_API_KEY:-}" ]; then
-      if [ -f "$HOME/repositories/nether-ward/.env" ]; then
-        K="$(grep -E '^GEMINI_API_KEY=' "$HOME/repositories/nether-ward/.env" | cut -d '=' -f2- | tr -d '"' | tr -d ' ' || true)"
-        if [ -n "$K" ]; then
-          export GEMINI_API_KEY="$K"
-        fi
-      fi
-      if [ -z "''${GEMINI_API_KEY:-}" ] && [ -f "$HOME/.gemini/api_key" ]; then
-        export GEMINI_API_KEY="$(tr -d '\r\n ' < "$HOME/.gemini/api_key" 2>/dev/null || true)"
-      fi
-      if [ -z "''${GEMINI_API_KEY:-}" ] && [ -f "$HOME/.config/gemini/api_key" ]; then
-        export GEMINI_API_KEY="$(tr -d '\r\n ' < "$HOME/.config/gemini/api_key" 2>/dev/null || true)"
+      GEMINI_KEY="$(${resolveGeminiApiKey})"
+      if [ -n "$GEMINI_KEY" ]; then
+        export GEMINI_API_KEY="$GEMINI_KEY"
       fi
     fi
 
@@ -112,26 +130,16 @@
         SETTINGS_FILE="$CLAUDE_DIR/settings.json"
         CCR_CONFIG="$CCR_DIR/config.json"
 
-        GEMINI_KEY=""
-        if [ -f "$HOME/repositories/nether-ward/.env" ]; then
-          GEMINI_KEY="$(grep -E '^GEMINI_API_KEY=' "$HOME/repositories/nether-ward/.env" | cut -d '=' -f2- | tr -d '"' | tr -d ' ' || true)"
-        fi
-        if [ -z "$GEMINI_KEY" ] && [ -f "$HOME/.gemini/api_key" ]; then
-          GEMINI_KEY="$(tr -d '\r\n ' < "$HOME/.gemini/api_key" 2>/dev/null || true)"
-        fi
-        if [ -z "$GEMINI_KEY" ] && [ -f "$HOME/.config/gemini/api_key" ]; then
-          GEMINI_KEY="$(tr -d '\r\n ' < "$HOME/.config/gemini/api_key" 2>/dev/null || true)"
-        fi
+        GEMINI_KEY="$(${resolveGeminiApiKey})"
 
-        cat <<EOF > "$SETTINGS_FILE"
-    {
-      "env": {
-        "ANTHROPIC_BASE_URL": "http://127.0.0.1:3456",
-        "ANTHROPIC_AUTH_TOKEN": "test",
-        "ANTHROPIC_API_KEY": "test"
-      }
-    }
-    EOF
+        ENV_JSON='{"ANTHROPIC_BASE_URL":"http://127.0.0.1:3456","ANTHROPIC_AUTH_TOKEN":"test","ANTHROPIC_API_KEY":"test"}'
+        if [ -f "$SETTINGS_FILE" ] && ${pkgs.jq}/bin/jq empty "$SETTINGS_FILE" >/dev/null 2>&1; then
+          TMP_SETTINGS="$(${pkgs.coreutils}/bin/mktemp)"
+          ${pkgs.jq}/bin/jq --argjson env "$ENV_JSON" '.env = ((.env // {}) + $env)' "$SETTINGS_FILE" > "$TMP_SETTINGS"
+          ${pkgs.coreutils}/bin/mv "$TMP_SETTINGS" "$SETTINGS_FILE"
+        else
+          ${pkgs.jq}/bin/jq -n --argjson env "$ENV_JSON" '{env: $env}' > "$SETTINGS_FILE"
+        fi
         chmod 600 "$SETTINGS_FILE"
 
         if [ -n "$GEMINI_KEY" ]; then

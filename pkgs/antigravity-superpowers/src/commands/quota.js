@@ -1,4 +1,5 @@
 import { execFile, execSync } from "node:child_process";
+import { accessSync, constants } from "node:fs";
 import { promisify } from "node:util";
 import { join } from "node:path";
 import { homedir } from "node:os";
@@ -8,7 +9,7 @@ const execFileAsync = promisify(execFile);
 function findUsageBinary() {
   const defaultLocal = join(homedir(), ".local", "bin", "antigravity-usage");
   try {
-    execSync(`test -x "${defaultLocal}"`, { stdio: "ignore" });
+    accessSync(defaultLocal, constants.X_OK);
     return defaultLocal;
   } catch {
     // continue
@@ -50,7 +51,7 @@ export async function quotaCommand(args, { stdout, stderr }) {
   }
 
   try {
-    const { stdout: out, stderr: errOut } = await execFileAsync(usageBin, cmdArgs);
+    const { stdout: out } = await execFileAsync(usageBin, cmdArgs);
     if (isJson) {
       stdout.write(`${out.trim()}\n`);
     } else {

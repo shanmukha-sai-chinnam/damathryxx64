@@ -1,4 +1,4 @@
-{pkgs}: rec {
+{pkgs}: {
   clamav-sentinel = pkgs.stdenv.mkDerivation {
     pname = "clamav-sentinel";
     version = "1.0.0";
