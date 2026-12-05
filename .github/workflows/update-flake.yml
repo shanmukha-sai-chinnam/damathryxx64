@@ -11,13 +11,17 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-flake
+  cancel-in-progress: false
+
 jobs:
   update-flake:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -27,6 +31,8 @@ jobs:
 
       - name: Magic Nix Cache
         uses: DeterminateSystems/magic-nix-cache-action@main
+        with:
+          use-flakehub: false
 
       - name: Update Flake Lock
         run: nix flake update
