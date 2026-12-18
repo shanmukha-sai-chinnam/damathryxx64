@@ -5,7 +5,8 @@
   values ? (import ../../lib/values.nix),
   ...
 }:
-with lib; let
+with lib;
+let
   cfg = config.services.clamav-sentinel;
   monorepoPkgs = import ../../pkgs {inherit pkgs;};
   pkg = monorepoPkgs.clamav-sentinel;

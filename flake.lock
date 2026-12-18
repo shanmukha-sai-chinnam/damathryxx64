@@ -78,11 +78,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796491874,
-        "narHash": "sha256-w6iFlbY8nCLz0dBAX0J7I7bZINiVFBvr6pio7gNVwCU=",
+        "lastModified": 1797595679,
+        "narHash": "sha256-Owh9sja7pemPfh0VC7xNLh8nq0bCpRonhG9//JL9jIQ=",
         "owner": "shanmukha-sai-chinnam",
         "repo": "nether-ward",
-        "rev": "84ecc8363e6d9225bd655a35bd63d23f7ef655b3",
+        "rev": "f2a45d9c97b1f8540ec20ba80a7583fb04d27149",
         "type": "github"
       },
       "original": {

@@ -240,7 +240,7 @@
         tealdeer
 
         # Compilers and development language runtimes
-        python3
+        (python3.withPackages (ps: [ps.pip]))
         nodejs
         uv
         gcc

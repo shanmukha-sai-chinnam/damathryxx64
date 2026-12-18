@@ -6,7 +6,8 @@
   modulesPath,
   ...
 }:
-with lib; let
+with lib;
+let
   cfg = config.wsl;
 
   wrapShell = shellPath:

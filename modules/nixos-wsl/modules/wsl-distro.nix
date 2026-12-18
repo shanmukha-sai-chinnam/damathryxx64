@@ -5,7 +5,8 @@
   ...
 }:
 with builtins;
-with lib; let
+with lib;
+let
   cfg = config.wsl;
 
   # The default user may only be trusted with the Nix daemon while they can
