@@ -37,7 +37,7 @@
   '';
 
   # ── Specify CLI Installer (GitHub Spec-Kit) ───────────────────────────
-  # Installs specify-cli via uv tool if not already present.
+  # Installs or upgrades specify-cli via uv tool.
   specifyCliInstaller = pkgs.writeShellScript "specify-cli-install" ''
     set -eu
     export PATH="${pkgs.lib.makeBinPath (with pkgs; [uv coreutils bash])}:$PATH"
@@ -45,6 +45,8 @@
     if [ ! -x "$HOME/.local/bin/specify" ]; then
       echo "specify-cli: installing via uv tool..."
       ${pkgs.uv}/bin/uv tool install specify-cli || true
+    else
+      ${pkgs.uv}/bin/uv tool upgrade specify-cli --quiet || true
     fi
   '';
 
@@ -102,7 +104,7 @@
 
   antigravityCliCompat = pkgs.writeShellScriptBin "antigravity-cli" ''
     if [ "$#" -eq 1 ] && [ "$1" = "--version" ]; then
-      echo "antigravity-cli 1.4.1"
+      echo "antigravity-cli $(${pkgs.antigravity-cli}/bin/agy --version)"
       exit 0
     fi
     exec ${pkgs.antigravity-cli}/bin/agy "$@"
@@ -166,9 +168,11 @@
           "api_base_url": "https://generativelanguage.googleapis.com/v1beta/models/",
           "api_key": "$GEMINI_KEY",
           "models": [
-            "gemini-3.5-flash-lite",
+            "gemini-4-hydrogen",
+            "gemini-4-neon",
+            "gemini-4-carbon",
+            "gemini-4-argon",
             "gemini-flash-latest",
-            "gemini-3.8-flash",
             "gemini-pro-latest"
           ],
           "transformer": {
@@ -177,10 +181,10 @@
         }
       ],
       "Router": {
-        "default": "gemini,gemini-3.5-flash-lite",
-        "background": "gemini,gemini-3.5-flash-lite",
-        "think": "gemini,gemini-3.5-flash-lite",
-        "longContext": "gemini,gemini-3.5-flash-lite",
+        "default": "gemini,gemini-4-neon",
+        "background": "gemini,gemini-4-hydrogen",
+        "think": "gemini,gemini-4-carbon",
+        "longContext": "gemini,gemini-4-neon",
         "longContextThreshold": 60000
       }
     }
