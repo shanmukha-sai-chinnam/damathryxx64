@@ -9,7 +9,8 @@
     } ''
       """
       Antigravity MCP Server for TypeSafe AI (Jev).
-      Exposes System One primitives (Choice, Score, Noul) over stdio JSON-RPC 2.0.
+      Exposes System One primitives (Choice, Score, Noul, Box) over stdio JSON-RPC 2.0
+      for TypeSafe OpenAPI 0.2.0 (Jev 1.16.0 LTSafe, jev-latest, jev-preview).
       """
 
       import json
@@ -82,7 +83,7 @@
           return None
 
 
-      def call_typesafe_api(payload):
+      def call_typesafe_api(payload, *, danger_images=False, danger_long_context=False):
           api_key = get_api_key()
           if not api_key:
               raise ValueError(
@@ -91,20 +92,27 @@
                   "You can generate a key at https://console.typesafe.ai/keys"
               )
 
+          headers = {
+              "Authorization": f"Bearer {api_key}",
+              "Content-Type": "application/json",
+              "User-Agent": "Antigravity-MCP-TypeSafe/1.1.0",
+          }
+          if danger_images:
+              headers["TypeSafe-Danger-Zone-Images"] = "true"
+          if danger_long_context:
+              headers["TypeSafe-Danger-Zone-Long-Context"] = "true"
+
+          timeout = 60 if (danger_images or danger_long_context) else 30
           data = json.dumps(payload).encode("utf-8")
           req = urllib.request.Request(
               TYPESAFE_API_URL,
               data=data,
-              headers={
-                  "Authorization": f"Bearer {api_key}",
-                  "Content-Type": "application/json",
-                  "User-Agent": "Antigravity-MCP-TypeSafe/1.0",
-              },
+              headers=headers,
               method="POST",
           )
 
           try:
-              with urllib.request.urlopen(req, timeout=30) as resp:
+              with urllib.request.urlopen(req, timeout=timeout) as resp:
                   body = resp.read().decode("utf-8")
                   return json.loads(body)
           except urllib.error.HTTPError as e:
@@ -114,10 +122,28 @@
               raise RuntimeError(f"Failed to connect to TypeSafe API: {e.reason}")
 
 
+      MODEL_SCHEMA = {
+          "description": "Model alias or ID (e.g., 'jev-latest', 'jev-1.16.0', 'jev-preview'; default: 'jev-latest').",
+          "type": "string",
+          "default": "jev-latest",
+      }
+
+      ASSETS_SCHEMA = {
+          "description": "Optional map of asset placeholder IDs to image objects ({type: 'image', format: 'png'|'jpg'|'jpeg', data_base64: ...}) referenced in state, instructions, or criteria. Sets TypeSafe-Danger-Zone-Images: true.",
+          "type": "object",
+      }
+
+      LONG_CONTEXT_SCHEMA = {
+          "description": "Enable 262k-token long-context window (sets TypeSafe-Danger-Zone-Long-Context: true header).",
+          "type": "boolean",
+          "default": False,
+      }
+
+
       TOOLS = [
           {
               "name": "typesafe_evaluate",
-              "description": "Evaluate state against multiple typed System One questions (choice, score, noul) in parallel via Jev. Returns calibrated probabilities, scores, and confidence.",
+              "description": "Evaluate state against multiple typed System One questions (choice, score, noul, box) in parallel via Jev (OpenAPI 0.2.0). Returns calibrated probabilities, scores, bounding boxes, and confidence.",
               "inputSchema": {
                   "type": "object",
                   "properties": {
@@ -126,14 +152,12 @@
                           "type": ["string", "object", "array"],
                       },
                       "questions": {
-                          "description": "Map of question IDs to typed questions. Each question must specify 'type' ('noul', 'choice', 'score') and 'instructions', with optional 'criteria'.",
+                          "description": "Map of question IDs to typed questions. Each question must specify 'type' ('noul', 'choice', 'score', 'box') and 'instructions' (plus 'criteria' for choice/score).",
                           "type": "object",
                       },
-                      "model": {
-                          "description": "Model alias or ID (default: 'jev-latest').",
-                          "type": "string",
-                          "default": "jev-latest",
-                      },
+                      "assets": ASSETS_SCHEMA,
+                      "long_context": LONG_CONTEXT_SCHEMA,
+                      "model": MODEL_SCHEMA,
                   },
                   "required": ["state", "questions"],
               },
@@ -154,17 +178,15 @@
                       },
                       "criteria_true": {
                           "description": "Optional description of what a yes (true) outcome means.",
-                          "type": "string",
+                          "type": ["string", "object", "array"],
                       },
                       "criteria_false": {
                           "description": "Optional description of what a no (false) outcome means.",
-                          "type": "string",
+                          "type": ["string", "object", "array"],
                       },
-                      "model": {
-                          "description": "Model alias (default: 'jev-latest').",
-                          "type": "string",
-                          "default": "jev-latest",
-                      },
+                      "assets": ASSETS_SCHEMA,
+                      "long_context": LONG_CONTEXT_SCHEMA,
+                      "model": MODEL_SCHEMA,
                   },
                   "required": ["state", "instructions"],
               },
@@ -184,14 +206,12 @@
                           "type": ["string", "object", "array"],
                       },
                       "options": {
-                          "description": "List of options to choose from (strings or objects with descriptions).",
-                          "type": "array",
+                          "description": "List or map of options to choose from (strings or objects with descriptions).",
+                          "type": ["array", "object"],
                       },
-                      "model": {
-                          "description": "Model alias (default: 'jev-latest').",
-                          "type": "string",
-                          "default": "jev-latest",
-                      },
+                      "assets": ASSETS_SCHEMA,
+                      "long_context": LONG_CONTEXT_SCHEMA,
+                      "model": MODEL_SCHEMA,
                   },
                   "required": ["state", "instructions", "options"],
               },
@@ -214,16 +234,48 @@
                           "description": "Ordered descriptive levels from lowest to highest.",
                           "type": "array",
                       },
-                      "model": {
-                          "description": "Model alias (default: 'jev-latest').",
-                          "type": "string",
-                          "default": "jev-latest",
-                      },
+                      "assets": ASSETS_SCHEMA,
+                      "long_context": LONG_CONTEXT_SCHEMA,
+                      "model": MODEL_SCHEMA,
                   },
                   "required": ["state", "instructions", "levels"],
               },
           },
+          {
+              "name": "typesafe_box",
+              "description": "Locate a target inside an image using Jev Box primitive. Returns normalized edge coordinates (top, bottom, left, right in 0..1) and confidence. Automatically enables TypeSafe-Danger-Zone-Images: true.",
+              "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                      "state": {
+                          "description": "Content or image placeholder reference (string, JSON object, or array).",
+                          "type": ["string", "object", "array"],
+                      },
+                      "instructions": {
+                          "description": "What to locate in the image.",
+                          "type": ["string", "object", "array"],
+                      },
+                      "assets": {
+                          "description": "Map of asset placeholder IDs to image objects ({type: 'image', format: 'png'|'jpg'|'jpeg', data_base64: ...}) referenced in state or instructions.",
+                          "type": "object",
+                      },
+                      "long_context": LONG_CONTEXT_SCHEMA,
+                      "model": MODEL_SCHEMA,
+                  },
+                  "required": ["state", "instructions", "assets"],
+              },
+          },
       ]
+
+
+      def apply_optional_request_fields(payload, args, force_images=False):
+          assets = args.get("assets")
+          has_assets = isinstance(assets, dict) and len(assets) > 0
+          if has_assets:
+              payload["assets"] = assets
+          danger_images = force_images or has_assets
+          danger_long_context = bool(args.get("long_context", False))
+          return danger_images, danger_long_context
 
 
       def handle_tool_call(name, args):
@@ -233,20 +285,34 @@
               state = args.get("instructions") or ""
 
           if name == "typesafe_evaluate":
+              questions = args.get("questions", {})
+              if not isinstance(questions, dict) or not questions:
+                  raise ValueError("Parameter 'questions' must be a non-empty object.")
+              has_box = any(
+                  isinstance(q, dict) and q.get("type") == "box"
+                  for q in questions.values()
+              )
               payload = {
                   "model": model,
                   "state": state,
-                  "questions": args.get("questions", {}),
+                  "questions": questions,
               }
-              res = call_typesafe_api(payload)
+              danger_images, danger_long_context = apply_optional_request_fields(
+                  payload, args, force_images=has_box
+              )
+              res = call_typesafe_api(
+                  payload,
+                  danger_images=danger_images,
+                  danger_long_context=danger_long_context,
+              )
               return json.dumps(res, indent=2)
 
           elif name == "typesafe_noul":
               question = {"type": "noul", "instructions": args.get("instructions")}
               crit = {}
-              if args.get("criteria_true"):
+              if args.get("criteria_true") is not None:
                   crit["true"] = args["criteria_true"]
-              if args.get("criteria_false"):
+              if args.get("criteria_false") is not None:
                   crit["false"] = args["criteria_false"]
               if crit:
                   question["criteria"] = crit
@@ -256,7 +322,12 @@
                   "state": state,
                   "questions": {"judgment": question},
               }
-              res = call_typesafe_api(payload)
+              danger_images, danger_long_context = apply_optional_request_fields(payload, args)
+              res = call_typesafe_api(
+                  payload,
+                  danger_images=danger_images,
+                  danger_long_context=danger_long_context,
+              )
               ans = res.get("answers", {}).get("judgment", {})
               return json.dumps(
                   {
@@ -276,7 +347,7 @@
               if isinstance(options, list):
                   criteria = {str(opt): str(opt) for opt in options}
               elif isinstance(options, dict):
-                  criteria = {str(k): (str(v) if v is not None else str(k)) for k, v in options.items()}
+                  criteria = {str(k): (v if v is not None else str(k)) for k, v in options.items()}
               else:
                   raise ValueError("Parameter 'options' must be a list or dict.")
 
@@ -290,7 +361,12 @@
                   "state": state,
                   "questions": {"selection": question},
               }
-              res = call_typesafe_api(payload)
+              danger_images, danger_long_context = apply_optional_request_fields(payload, args)
+              res = call_typesafe_api(
+                  payload,
+                  danger_images=danger_images,
+                  danger_long_context=danger_long_context,
+              )
               ans = res.get("answers", {}).get("selection", {})
               return json.dumps(
                   {
@@ -317,7 +393,12 @@
                   "state": state,
                   "questions": {"rating": question},
               }
-              res = call_typesafe_api(payload)
+              danger_images, danger_long_context = apply_optional_request_fields(payload, args)
+              res = call_typesafe_api(
+                  payload,
+                  danger_images=danger_images,
+                  danger_long_context=danger_long_context,
+              )
               ans = res.get("answers", {}).get("rating", {})
               return json.dumps(
                   {
@@ -326,6 +407,39 @@
                       "confidence": ans.get("confidence"),
                       "legend": ans.get("legend"),
                       "probabilities": ans.get("probabilities"),
+                      "usage": res.get("usage"),
+                  },
+                  indent=2,
+              )
+
+          elif name == "typesafe_box":
+              assets = args.get("assets")
+              if not isinstance(assets, dict) or not assets:
+                  raise ValueError("Parameter 'assets' must be a non-empty object mapping placeholders to images.")
+              question = {
+                  "type": "box",
+                  "instructions": args.get("instructions"),
+              }
+              payload = {
+                  "model": model,
+                  "state": state,
+                  "questions": {"location": question},
+                  "assets": assets,
+              }
+              danger_images, danger_long_context = apply_optional_request_fields(
+                  payload, args, force_images=True
+              )
+              res = call_typesafe_api(
+                  payload,
+                  danger_images=danger_images,
+                  danger_long_context=danger_long_context,
+              )
+              ans = res.get("answers", {}).get("location", {})
+              return json.dumps(
+                  {
+                      "model": res.get("model"),
+                      "box": ans.get("box"),
+                      "confidence": ans.get("confidence"),
                       "usage": res.get("usage"),
                   },
                   indent=2,
@@ -358,7 +472,7 @@
                           "protocolVersion": "2024-11-05",
                           "serverInfo": {
                               "name": "mcp-server-typesafe",
-                              "version": "1.0.0",
+                              "version": "1.1.0",
                           },
                           "capabilities": {"tools": {}},
                       },

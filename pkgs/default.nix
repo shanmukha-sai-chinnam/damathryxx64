@@ -43,7 +43,7 @@
     src = ./antigravity-superpowers;
 
     nativeBuildInputs = [pkgs.makeWrapper];
-    buildInputs = [pkgs.nodejs_22];
+    buildInputs = [pkgs.nodejs];
 
     installPhase = ''
       runHook preInstall
@@ -55,7 +55,7 @@
       cp -r -L ${../skills/skills/superpowers}/* $out/lib/antigravity-superpowers/templates/.agents/skills/
 
       mkdir -p $out/bin
-      makeWrapper ${pkgs.nodejs_22}/bin/node $out/bin/antigravity-superpowers \
+      makeWrapper ${pkgs.nodejs}/bin/node $out/bin/antigravity-superpowers \
         --add-flags "$out/lib/antigravity-superpowers/bin/antigravity-superpowers.js"
 
       runHook postInstall
