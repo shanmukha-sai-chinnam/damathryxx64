@@ -28,7 +28,8 @@ with lib; {
   config = mkIf config.wsl.enable {
     environment.systemPackages = [
       (
-        with config.wsl.version; let
+        with config.wsl.version;
+        let
           opts = options.wsl.version;
           maxlen = foldl (acc: opt: max acc (stringLength opt)) 0 ((attrNames opts) ++ ["help" "json"]);
           rightPad = text: "${text}${fixedWidthString (2 + maxlen - (stringLength text)) " " ""}";

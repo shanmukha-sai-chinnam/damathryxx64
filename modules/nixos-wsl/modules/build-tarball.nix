@@ -5,7 +5,8 @@
   ...
 }:
 with builtins;
-with lib; let
+with lib;
+let
   cfg = config.wsl.tarball;
 
   icon = ../assets/NixOS-WSL.ico;

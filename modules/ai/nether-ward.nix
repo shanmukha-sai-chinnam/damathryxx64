@@ -5,7 +5,8 @@
   nether-ward ? null,
   ...
 }:
-with lib; let
+with lib;
+let
   system = pkgs.stdenv.hostPlatform.system;
   netherWardPkg =
     if nether-ward != null && nether-ward ? packages.${system}.default
