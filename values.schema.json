@@ -57,11 +57,13 @@
     },
     "paths": {
       "type": "object",
-      "required": ["workspace_root", "dots_repo", "dots_name", "skills_dir", "pkgs_dir", "modules_dir"],
+      "required": ["workspace_root", "dots_repo", "dots_name", "bnix_repo", "blood_home", "skills_dir", "pkgs_dir", "modules_dir"],
       "properties": {
         "workspace_root": { "type": "string", "pattern": "^/" },
         "dots_repo": { "type": "string", "pattern": "^/" },
         "dots_name": { "type": "string", "minLength": 1 },
+        "bnix_repo": { "type": "string", "pattern": "^/" },
+        "blood_home": { "type": "string", "pattern": "^/" },
         "skills_dir": { "type": "string", "minLength": 1 },
         "pkgs_dir": { "type": "string", "minLength": 1 },
         "modules_dir": { "type": "string", "minLength": 1 }

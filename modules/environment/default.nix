@@ -6,6 +6,7 @@
   ...
 }: {
   imports = [
+    ./blood.nix
     ./completions.nix
     ./task-runners.nix
   ];

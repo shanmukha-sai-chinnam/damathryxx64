@@ -61,8 +61,8 @@ jobs:
       - name: Commit and Push Changes
         if: steps.check_changes.outputs.changes_detected == 'true'
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "Shanmukha Sai Chinnam"
+          git config user.email "shanmukh02.ch@gmail.com"
           git add flake.lock
           git commit -m "chore(flake): automated flake.lock input update"
           git push origin trunk
