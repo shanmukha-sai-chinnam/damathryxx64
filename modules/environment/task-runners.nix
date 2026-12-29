@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   values ? (import ../../lib/values.nix),
   ...
@@ -59,7 +60,7 @@
         ${pkgs.deadnix}/bin/deadnix .
 
         echo -e "\033[1;34m==>\033[0m \033[1m[5/6] Verifying Nix flake evaluations & checks...\033[0m"
-        ${pkgs.nix}/bin/nix flake check --impure
+        ${config.nix.package}/bin/nix flake check --impure
 
         echo -e "\033[1;34m==>\033[0m \033[1m[6/6] Scanning SAST security & secret leakage (Nether Ward)...\033[0m"
         if command -v nether-ward >/dev/null 2>&1; then
@@ -166,7 +167,7 @@
     echo -e "\033[1;36m==> [dots-test-vm] Ephemeral sandbox validation...\033[0m"
 
     echo -e "\033[1m==> [1/3] Building ephemeral system derivation (dry build)...\033[0m"
-    TOPLEVEL=$(${pkgs.nix}/bin/nix build .#nixosConfigurations.nixos.config.system.build.toplevel --impure --no-link --print-out-paths)
+    TOPLEVEL=$(${config.nix.package}/bin/nix build .#nixosConfigurations.nixos.config.system.build.toplevel --impure --no-link --print-out-paths)
     echo -e "  ↳ Derivation: \033[32m$TOPLEVEL\033[0m"
 
     echo -e "\n\033[1m==> [2/3] Comparing changes against live system (nvd diff)...\033[0m"

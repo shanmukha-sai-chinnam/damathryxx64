@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   values ? (import ../../lib/values.nix),
   ...
@@ -46,15 +47,15 @@
             ;;
           *)
             if [ -z "''${IN_NIX_SHELL:-}" ]; then
-              exec ${pkgs.nix}/bin/nix develop "$REPO_DIR" --command "$0" "$cmd" "$@"
+              exec ${config.nix.package}/bin/nix develop "$REPO_DIR" --command "$0" "$cmd" "$@"
             fi
             ;;
         esac
 
         export PATH="${bloodBinDir}:$PATH"
     # bloody-nix's flake devShell (clang-23) can miss NixOS crt/glibc search paths under blood;
-    # default BLOOD_CC to the system clang wrapper unless explicitly overridden.
-    export BLOOD_CC="''${BLOOD_CC:-${pkgs.clang}/bin/clang}"
+    # pin BLOOD_CC to clang 21 wrapper unless explicitly overridden.
+    export BLOOD_CC="''${BLOOD_CC:-${pkgs.clang_21}/bin/clang}"
 
         # Never invoke bare `blood test` or `--engine native --dev` on NixOS-WSL
         # (`ld.bfd` 2.46 + `clang` 21 TLS mismatch); use VM or `--engine native --release`.
