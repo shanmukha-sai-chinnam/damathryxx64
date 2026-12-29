@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, rm, access } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, access, writeFile, chmod } from "node:fs/promises";
 import { constants as fsConstants } from "node:fs";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -231,9 +231,26 @@ test("watch --once scans and validates codebase", async () => {
 });
 
 test("quota command executes and checks quota", async () => {
-  const result = runCli(["quota"]);
-  assert.equal(result.status, 0);
-  assert.match(result.stdout, /Antigravity/);
+  const fakeHome = await createTempProject("agsp-quota-home-");
+  const binDir = join(fakeHome, ".local", "bin");
+  const mockBin = join(binDir, "antigravity-usage");
+
+  try {
+    await mkdir(binDir, { recursive: true });
+    await writeFile(
+      mockBin,
+      "#!/bin/sh\nif [ \"$1\" = \"quota\" ]; then\n  echo \"Gemini 2.5 Pro: 100% remaining\"\n  exit 0\nfi\nexit 1\n",
+      "utf8",
+    );
+    await chmod(mockBin, 0o755);
+
+    const result = runCli(["quota"], undefined, { HOME: fakeHome });
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /Antigravity Model Quota/);
+    assert.match(result.stdout, /Gemini 2\.5 Pro: 100% remaining/);
+  } finally {
+    await rm(fakeHome, { recursive: true, force: true });
+  }
 });
 
 test("preset nixos scaffolds full NixOS developer project", async () => {
