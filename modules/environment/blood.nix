@@ -30,7 +30,7 @@
         set -euo pipefail
         REPO_DIR="${bnixRepo}"
         if [ ! -d "$REPO_DIR" ]; then
-          echo "Error: bnix workspace not found at $REPO_DIR" >&2
+          echo "Error: bloody-nix workspace not found at $REPO_DIR" >&2
           exit 1
         fi
 
@@ -42,42 +42,67 @@
           shift
         fi
 
+        # Never invoke bare `blood test` or `--engine native --dev` on NixOS-WSL
+        # (`ld.bfd` 2.46 + `clang` 21 TLS mismatch); use VM or `--engine native --release`.
         case "$cmd" in
-          check)
+          all|check)
+            exec ./scripts/check.sh "$@"
+            ;;
+          fast)
+            exec ./scripts/check.sh --fast "$@"
+            ;;
+          sanitizers)
+            exec ./scripts/check.sh --sanitizers "$@"
+            ;;
+          blood-check)
             exec blood check "$@"
             ;;
           lint)
             exec blood lint "$@"
             ;;
           test)
-            exec blood test "$@"
+            BLOOD_TEST_VM=1 blood test --release "$@"
+            exec blood test --engine native --release "$@"
             ;;
           test-vm)
-            exec blood test --engine vm "$@"
+            exec env BLOOD_TEST_VM=1 blood test --release "$@"
             ;;
           test-release)
             exec blood test --engine native --release "$@"
             ;;
+          bootstrap)
+            exec ./scripts/bootstrap_check.sh "$@"
+            ;;
+          qemu)
+            exec ./scripts/test_qemu.sh "$@"
+            ;;
+          rootfs)
+            exec ./scripts/build_rootfs.sh "$@"
+            ;;
+          upgrade)
+            exec ./scripts/upgrade_blood.sh "$@"
+            ;;
           status)
             exec ${pkgs.git}/bin/git status -sb "$@"
             ;;
-          all)
-            blood check
-            blood lint
-            blood test "$@"
-            ;;
           -h|--help|help)
             cat <<'EOF'
-    usage: bnix-dev [check|lint|test|test-vm|test-release|all|status] [args...]
+    usage: bnix-dev [subcommand] [args...]
 
-    Runs Blood workspace checks in the configured bnix repository:
-      check         Run `blood check`
+    Runs bloody-nix / BloodyOS workflows in the configured workspace:
+      check | all   Run `./scripts/check.sh` (full verification gate, default)
+      fast          Run `./scripts/check.sh --fast` (check, lint, VM release tests)
+      sanitizers    Run `./scripts/check.sh --sanitizers` (guard, ubsan, asan, fuzz)
+      blood-check   Run incremental `blood check`
       lint          Run `blood lint`
-      test          Run `blood test` (native dev via ld.lld)
-      test-vm       Run `blood test --engine vm`
+      test          Run VM release tests and native release tests
+      test-vm       Run `BLOOD_TEST_VM=1 blood test --release`
       test-release  Run `blood test --engine native --release`
+      bootstrap     Run `./scripts/bootstrap_check.sh` (6/6 double-bootstrap)
+      qemu          Run `./scripts/test_qemu.sh` (QEMU Linux serial boot smoke test)
+      rootfs        Run `./scripts/build_rootfs.sh` (WSL2 / QEMU rootfs images)
+      upgrade       Run `./scripts/upgrade_blood.sh` (check/apply Blood release)
       status        Run `git status -sb`
-      all           Run check, lint, and test sequentially (default)
     EOF
             ;;
           *)
@@ -96,10 +121,17 @@
     fi
   '';
 in {
-  # Include lld (ld.lld + wasm-ld): avoids the ld.bfd (binutils) TLS mismatch on
-  # __blood_heap_allocs in libblood_std during native dev builds and supports wasm targets.
+  # Blood toolchain shims plus bloody-nix / BloodyOS dev, rootfs, DB, and QEMU tooling
   environment.systemPackages = [
     pkgs.lld
+    pkgs.sqlite
+    pkgs.socat
+    pkgs.e2fsprogs
+    pkgs.squashfsTools
+    pkgs.libseccomp
+    pkgs.gdb
+    pkgs.nixfmt
+    pkgs.qemu_kvm
     bloodWrapper
     bloodDevWrapper
     bnixDev
@@ -111,6 +143,8 @@ in {
     shellInit = bloodPathSnippet;
     shellAliases = {
       bnix-cd = "cd ${bnixRepo}";
+      bloody-cd = "cd ${bnixRepo}";
+      bloody-dev = "bnix-dev";
     };
   };
 }
