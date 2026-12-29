@@ -75,66 +75,22 @@ nh clean all
 > [!CAUTION]
 > **NEVER** run `nixos-rebuild switch` or `nh os switch` automatically. Only perform a system switch if the user explicitly instructs you to apply the live configuration.
 
-### 4. Discovery & Documentation Search
+### 4. Discovery & Packaging Development
 
 ```sh
-# Search NixOS options, Home Manager options, and nixpkgs lib functions
-manix <query>
-
-# Search packages with pretty terminal formatting
+# Search packages with nh
 nh search <query>
 
-# Ephemeral execution of any package without installing
-, <binary>
-# e.g., , cowsay hello
-```
-
-### 5. Packaging & Derivation Development
-
-```sh
-# Generate a fetcher expression with precalculated hash
+# Generate a fetcher expression with precomputed hash
 nurl https://github.com/owner/repo
 
 # Automatically update a package version and hashes in nixpkgs
 nix-update <pkg>
-
-# Inspect closures and see differences between two derivations
-nix-diff <drv1> <drv2>
 ```
 
-### 6. Developer Tools & CLI Utilities
+### 5. Developer Tools & Task Runners
 
-All authoring, linting, and inspection tools are integrated directly into the system environment:
-
-```sh
-# Print tool shortcuts at any time:
-help-nix
-```
-
-### 7. Universal Shell Shortcuts (Aliases)
-
-Available system-wide in Zsh and Bash:
-
-| Alias | Command | Purpose |
-| :--- | :--- | :--- |
-| `nhb` | `nh os build` | Build system derivation with NOM progress & visual diff |
-| `nht` | `nh os test` | Test configuration for current session only |
-| `nhs` | `nh os switch` | Apply configuration live (user prompted only) |
-| `nhc` | `nh clean all` | Garbage collect old generations & optimize store |
-| `nhsearch` | `nh search` | Fast, colorful package search |
-| `nfmt` | `nix fmt -- .` | Format all Nix expressions with Alejandra |
-| `nlint` | `statix check . && deadnix .` | Check for anti-patterns and dead code |
-| `nfix` | `statix fix . && nix fmt -- .` | Automatically fix anti-patterns and format |
-| `nval` | `dots-validate` | Run the full validation pipeline (Alejandra, Statix, Deadnix, Flake check) |
-| `comma` | `,` | Run any nixpkgs binary on-the-fly |
-| `nman` | `manix` | Search NixOS options & nixpkgs functions |
-| `ndiff` | `nix-diff` | Compare two derivations |
-| `ntree` | `nix-tree` | TUI store closure tree explorer |
-| `ninspect` | `nix-inspect` | TUI data explorer |
-
-### 8. Declarative Task Runners
-
-Available system-wide via `modules/environment/task-runners.nix`:
+Run `help-nix` or use `dots-maintain` for the full validation, test, and rebuild workflow.
 
 | Command | Purpose |
 | :--- | :--- |

@@ -14,8 +14,8 @@ Repository-wide guidance and operating constraints for Antigravity agents in thi
 - **Core Configuration**: `modules/configuration.nix` orchestrates imported system modules.
 - **Monorepo Architecture**:
   - `modules/system/`: WSL2 boot timeout (`initTimeout = 60000;`), kernel shims, Windows host `.wslconfig` sync, fonts (Cascadia Code, Fira Code), Docker Desktop socket integration, zram compressed swap, Nix store settings, and `nh` maintenance.
-  - `modules/environment/`: Interactive Zsh shell, Starship prompt, direnv, task runners (`dots-val`, `dots-validate`, `dots-fmt`, `dots-lint`, `dots-build`, `dots-switch`, `dots-upgrade`, `dots-clean`, `dots-test-vm`, `help-nix`), custom completions, system CLI utilities, and language compilers (Python, Node, GCC, Clang, CMake, uv, nixd).
-  - `modules/ai/`: Antigravity CLI, Gemini CLI, in-tree Superpowers, declarative agent skills synchronizer (`skills.nix`), `refresh-skills`, and native MCP servers (`modules/ai/mcp.nix`).
+  - `modules/environment/`: Minimal Zsh/Bash shell, direnv, task runners (`dots-val`, `dots-validate`, `dots-fmt`, `dots-lint`, `dots-build`, `dots-switch`, `dots-maintain`, `dots-upgrade`, `dots-clean`, `dots-test-vm`, `help-nix`), agent utilities (`rg`, `fd`, `jq`, `gh`), and compilers (`python3`, `nodejs`, `uv`, `gcc`, `clang`, `cmake`, `nixd`).
+  - `modules/ai/`: Antigravity CLI (`agy`), desktop bridge (`agy2`), in-tree Superpowers, declarative agent skills/agents synchronizer (`skills.nix`), `refresh-skills`, Nether Ward, and native MCP servers (`modules/ai/mcp.nix`).
   - `modules/security/`: Security policies, sudo rules, firewall, and ClamAV real-time inotify sentinel (`clamav.nix`).
   - `modules/nixos-wsl/`: In-tree NixOS-WSL modules and systemd-native shell wrappers.
   - `pkgs/`: Custom in-tree packages (`clamav-sentinel`, `antigravity-superpowers`, `mcp-server-typesafe`).

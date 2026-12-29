@@ -193,14 +193,10 @@ in {
       deadnix
       nix-output-monitor
       nix-fast-build
-      nix-tree
-      nix-diff
       nvd
       nurl
       nix-init
       nix-update
-      nixpkgs-review
-      manix
       cachix
       docker
       docker-compose

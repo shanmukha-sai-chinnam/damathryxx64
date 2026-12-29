@@ -270,12 +270,12 @@
           </tr>
           <tr>
             <td><code>modules/environment/</code></td>
-            <td>Interactive Zsh, Starship prompt, direnv, task runners (<code>dots-*</code>), compilers</td>
+            <td>Minimal Zsh, direnv, task runners (<code>dots-*</code>), agent search &amp; compilers</td>
             <td>Developer Tooling &amp; Shell Orchestration</td>
           </tr>
           <tr>
             <td><code>modules/ai/</code></td>
-            <td>Antigravity CLI, Gemini toolkit, MCP servers, Nether Ward, skills sync</td>
+            <td>Antigravity CLI (<code>agy</code>), MCP servers, Nether Ward, skills &amp; agents sync</td>
             <td>AI Coding Agent Control Plane</td>
           </tr>
           <tr>
@@ -398,14 +398,14 @@ PORT=$(dots-val gateway.port)</code></pre>
           Enforces the WSL2 boot handshake with a 60-second init timeout (<code>wsl.initTimeout = 60000;</code>), preventing spurious timeout aborts on heavy startup loads. Configures zram in-memory compressed swap, systemd-oomd memory pressure sentinels, Cascadia Code and Fira Code Nerd Fonts, binary substituters, Docker Desktop rootless socket permissions (mode 0666), and weekly automated Nix store garbage collection via <code>nh</code>.
         </li>
         <li>
-          <strong>modules/environment/: Shell Environment &amp; Task Runners</strong>
+          <strong>modules/environment/: Minimal Agent Shell &amp; Task Runners</strong>
           <br>
-          Deploys an interactive Zsh shell with Starship prompt, direnv nix-direnv caching, Bat, Fzf, Zoxide, native shell tab completions (<code>_agy</code>, <code>_nh</code>, <code>_antigravity_superpowers</code>), development compilers (Python 3.14, Node.js 26, GCC 16, Clang 23, lld, CMake, uv, nixd), Nix 2.36, Blood shims + <code>bnix-dev</code>, bidirectional Windows clipboard bridge (<code>cb</code>), and the full task runner suite (<code>dots-validate</code>, <code>dots-test-vm</code>, <code>dots-build</code>, <code>dots-switch</code>, <code>dots-val</code>, <code>help-nix</code>).
+          Deploys a lean Zsh/Bash environment with direnv nix-direnv caching, fast agent utilities (<code>rg</code>, <code>fd</code>, <code>jq</code>, <code>gh</code>), development compilers (Python 3.14, Node.js 26, GCC 16, Clang 23, lld, CMake, uv, nixd), Nix 2.36, Blood shims + <code>bnix-dev</code>, bidirectional Windows clipboard bridge (<code>cb</code>), and the full task runner suite (<code>dots-maintain</code>, <code>dots-validate</code>, <code>dots-test-vm</code>, <code>dots-build</code>, <code>dots-switch</code>, <code>dots-val</code>, <code>help-nix</code>).
         </li>
         <li>
-          <strong>modules/ai/: Agent Runtimes, Skills Sync &amp; MCP Servers</strong>
+          <strong>modules/ai/: Antigravity Runtime, Skills Sync &amp; MCP Servers</strong>
           <br>
-          Integrates the Antigravity CLI and Gemini AI toolkit, in-tree Antigravity Superpowers profile, the declarative agent skills synchronizer (<code>agent-skills-sync.service</code>), and native stdio JSON-RPC MCP servers (TypeSafe Jev, GitHub, NixOS, Git, Filesystem, Fetch, Sequential Thinking).
+          Integrates the Antigravity CLI (<code>agy</code>) and desktop bridge (<code>agy2</code>), in-tree Antigravity Superpowers profile, the declarative agent skills and subagents synchronizer (<code>agent-skills-sync.service</code>), Nether Ward, and native stdio JSON-RPC MCP servers (TypeSafe Jev, GitHub, NixOS, Git, Filesystem, Fetch, Sequential Thinking).
         </li>
         <li>
           <strong>modules/security/: Threat Containment &amp; Policies</strong>

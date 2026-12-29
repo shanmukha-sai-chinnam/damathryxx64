@@ -1,14 +1,6 @@
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nix-index-database = {
-      url = "github:nix-community/nix-index-database";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    nix-alien = {
-      url = "github:thiagokokada/nix-alien";
-      inputs.nix-index-database.follows = "nix-index-database";
-    };
     git-hooks = {
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -21,8 +13,6 @@
 
   outputs = {
     nixpkgs,
-    nix-index-database,
-    nix-alien,
     git-hooks,
     nether-ward,
     ...
@@ -33,7 +23,6 @@
       inherit system;
       config = {
         allowUnfree = true;
-        problems.handlers.gemini-cli.removal = "ignore";
       };
     };
     monorepoPkgs = import ./pkgs {inherit pkgs;};
@@ -60,7 +49,6 @@
         inherit system;
         specialArgs = {
           inherit
-            nix-alien
             nether-ward
             hostName
             userName
@@ -69,7 +57,6 @@
         };
         modules = [
           ./modules/nixos-wsl/modules
-          nix-index-database.nixosModules.nix-index
           ./modules/configuration.nix
         ];
       };
