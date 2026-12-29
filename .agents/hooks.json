@@ -7,10 +7,30 @@
         "hooks": [
           {
             "type": "command",
-            "command": "./scripts/safety-gate.sh",
+            "command": "python3 -B ./hooks/safety_gate.py",
             "timeout": 5
           }
         ]
+      }
+    ]
+  },
+  "session-context": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 -B ./hooks/session_context.py",
+        "timeout": 5
+      }
+    ]
+  },
+  "stop-gate": {
+    "enabled": true,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 -B ./hooks/stop_gate.py",
+        "timeout": 5
       }
     ]
   }

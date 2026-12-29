@@ -237,10 +237,7 @@ in {
     };
   };
 
-  programs.antigravity-superpowers = {
-    enable = true;
-    installGlobally = false; # Managed declaratively by agent-skills-sync in skills.nix (eliminates boot-time race condition)
-  };
+  programs.antigravity-superpowers.enable = true;
 
   # ── Spec Kit CLI Activation Script ─────────────────────────────────────
   system.userActivationScripts.specifyCli = {

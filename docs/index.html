@@ -241,7 +241,7 @@
         The <code>damathryxx64</code> monorepo unifies all operating system declarations, development toolchains, AI agent customization profiles, and security daemons into a single hermetic repository. It completely eliminates polyrepo drift, unmanaged mutable machine state, and imperative package installations.
       </p>
       <div class="spec-box yellow">
-        <strong>Anti-Drift Guarantee:</strong> The <code>damathryxx64</code> dots repository is the primary driver. All AI agent runtimes, skills, rules, CLI packages, and system configurations are declared in-tree. Every change is verified through the 5-stage automated quality gate (<code>dots-validate</code>).
+        <strong>Anti-Drift Guarantee:</strong> The <code>damathryxx64</code> dots repository is the primary driver. All AI agent runtimes, skills, rules, CLI packages, and system configurations are declared in-tree. Every change is verified through the 6-stage automated quality gate (<code>dots-validate</code>).
       </div>
       <h3>Monorepo Component Map</h3>
       <table>
@@ -368,6 +368,8 @@ PORT=$(dots-val gateway.port)</code></pre>
     "workspace_root": "/home/damathryxx64/repositories",
     "dots_repo": "/home/damathryxx64/repositories/damathryxx64",
     "dots_name": "damathryxx64",
+    "bnix_repo": "/home/damathryxx64/bnix",
+    "blood_home": "/home/damathryxx64/.blood",
     "skills_dir": "skills",
     "pkgs_dir": "pkgs",
     "modules_dir": "modules"
@@ -398,7 +400,7 @@ PORT=$(dots-val gateway.port)</code></pre>
         <li>
           <strong>modules/environment/: Shell Environment &amp; Task Runners</strong>
           <br>
-          Deploys an interactive Zsh shell with Starship prompt, direnv nix-direnv caching, Bat, Fzf, Zoxide, native shell tab completions (<code>_agy</code>, <code>_nh</code>, <code>_antigravity_superpowers</code>), development compilers (Python, Node.js 20, GCC, Clang, CMake, uv, nixd), bidirectional Windows clipboard bridge (<code>cb</code>), and the full task runner suite (<code>dots-validate</code>, <code>dots-test-vm</code>, <code>dots-build</code>, <code>dots-switch</code>, <code>dots-val</code>, <code>help-nix</code>).
+          Deploys an interactive Zsh shell with Starship prompt, direnv nix-direnv caching, Bat, Fzf, Zoxide, native shell tab completions (<code>_agy</code>, <code>_nh</code>, <code>_antigravity_superpowers</code>), development compilers (Python 3.14, Node.js 26, GCC 16, Clang 23, lld, CMake, uv, nixd), Nix 2.36, Blood shims + <code>bnix-dev</code>, bidirectional Windows clipboard bridge (<code>cb</code>), and the full task runner suite (<code>dots-validate</code>, <code>dots-test-vm</code>, <code>dots-build</code>, <code>dots-switch</code>, <code>dots-val</code>, <code>help-nix</code>).
         </li>
         <li>
           <strong>modules/ai/: Agent Runtimes, Skills Sync &amp; MCP Servers</strong>
@@ -432,7 +434,7 @@ PORT=$(dots-val gateway.port)</code></pre>
 
       <h3>pkgs/antigravity-superpowers</h3>
       <p>
-        A Node.js 20+ declarative project initializer, environment health diagnostic runner (<code>doctor</code>), and continuous lint/format watcher with automatic fixing (<code>watch --fix</code>) using Alejandra, Statix, Deadnix, and ShellCheck.
+        A Node.js 26+ declarative project initializer, environment health diagnostic runner (<code>doctor</code>), and continuous lint/format watcher with automatic fixing (<code>watch --fix</code>) using Alejandra, Statix, Deadnix, and ShellCheck.
       </p>
 
       <h3>nether-ward</h3>
@@ -533,7 +535,7 @@ PORT=$(dots-val gateway.port)</code></pre>
         <tbody>
           <tr>
             <td><code>dots-validate</code></td>
-            <td>Full 5-stage pipeline: JSON schema, Alejandra format, Statix lint, Deadnix dead code, Flake check</td>
+            <td>Full 6-stage pipeline: JSON schema, Alejandra format, Statix lint, Deadnix dead code, Flake check, and Nether Ward SAST</td>
             <td>Read-only</td>
             <td>Mandatory before committing</td>
           </tr>
@@ -649,7 +651,7 @@ services.nether-ward = {
         During cold boots with heavy derivation builds or Docker daemon starts, the default WSL init timeout (10 seconds) aborts systemd startup. Nether Ward enforces <code>initTimeout = 60000</code> inside <code>modules/system/wsl.nix</code>, ensuring robust cold-boot completion under high load.
       </p>
 
-      <h3>ADR-003: Pre-Commit 5-Stage Zero Drift Quality Gate</h3>
+      <h3>ADR-003: Pre-Commit 6-Stage Zero Drift Quality Gate</h3>
       <p>
         Every commit to <code>damathryxx64</code> must pass the automated pre-commit validation suite before being pushed:
       </p>
@@ -659,6 +661,7 @@ services.nether-ward = {
         <li><strong>Stage 3 (Anti-Pattern Check):</strong> Scans for non-idiomatic Nix expressions using Statix.</li>
         <li><strong>Stage 4 (Dead Code Check):</strong> Identifies unreferenced bindings and dead declarations using Deadnix.</li>
         <li><strong>Stage 5 (Flake Evaluation):</strong> Executes <code>nix flake check --impure</code> to guarantee hermetic evaluation and lockfile consistency.</li>
+        <li><strong>Stage 6 (SAST Security Scan):</strong> Executes <code>nether-ward threat --sast .</code> to detect secrets and vulnerabilities before commit.</li>
       </ol>
     </section>
 

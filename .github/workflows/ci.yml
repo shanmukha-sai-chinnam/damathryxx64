@@ -38,12 +38,12 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
 
       - name: Validate Values Schema Integrity
         run: |
@@ -61,10 +61,13 @@ jobs:
       - name: Run Antigravity Superpowers Verification Suite
         run: |
           node pkgs/antigravity-superpowers/bin/antigravity-superpowers.js check .
+          (cd pkgs/antigravity-superpowers && node --test tests/*.mjs)
 
-      - name: Run ClamAV Sentinel Unit Tests
+      - name: Run ClamAV, TypeSafe MCP, and Agent Hook Tests
         run: |
           python3 -m unittest discover -s pkgs/clamav-scanner/tests -p "test_*.py"
+          python3 -m unittest discover -s pkgs/mcp-server-typesafe -p "test_*.py"
+          nix shell --inputs-from . nixpkgs#alejandra nixpkgs#deadnix -c python3 -B .agents/tests/test_hooks.py
 
       - name: Verify Flake Quality Gates (Alejandra, Statix, Deadnix, Checks)
         run: |
