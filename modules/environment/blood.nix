@@ -34,13 +34,27 @@
           exit 1
         fi
 
-        export PATH="${bloodBinDir}:${pkgs.lld}/bin:${pkgs.clang}/bin:$PATH"
         cd "$REPO_DIR"
 
         cmd="''${1:-all}"
         if [ $# -gt 0 ]; then
           shift
         fi
+
+        case "$cmd" in
+          status|-h|--help|help)
+            ;;
+          *)
+            if [ -z "''${IN_NIX_SHELL:-}" ]; then
+              exec ${pkgs.nix}/bin/nix develop "$REPO_DIR" --command "$0" "$cmd" "$@"
+            fi
+            ;;
+        esac
+
+        export PATH="${bloodBinDir}:$PATH"
+    # bloody-nix's flake devShell (clang-23) can miss NixOS crt/glibc search paths under blood;
+    # default BLOOD_CC to the system clang wrapper unless explicitly overridden.
+    export BLOOD_CC="''${BLOOD_CC:-${pkgs.clang}/bin/clang}"
 
         # Never invoke bare `blood test` or `--engine native --dev` on NixOS-WSL
         # (`ld.bfd` 2.46 + `clang` 21 TLS mismatch); use VM or `--engine native --release`.
@@ -89,7 +103,7 @@
             cat <<'EOF'
     usage: bnix-dev [subcommand] [args...]
 
-    Runs bloody-nix / BloodyOS workflows in the configured workspace:
+    Runs bloody-nix / BloodyOS workflows inside the repository flake devShell:
       check | all   Run `./scripts/check.sh` (full verification gate, default)
       fast          Run `./scripts/check.sh --fast` (check, lint, VM release tests)
       sanitizers    Run `./scripts/check.sh --sanitizers` (guard, ubsan, asan, fuzz)
@@ -121,17 +135,10 @@
     fi
   '';
 in {
-  # Blood toolchain shims plus bloody-nix / BloodyOS dev, rootfs, DB, and QEMU tooling
+  # Keep only lld + thin Blood shims globally; bnix-dev delegates workspace tasks
+  # to bloody-nix's own flake devShell so base NixOS avoids duplicating its packages.
   environment.systemPackages = [
     pkgs.lld
-    pkgs.sqlite
-    pkgs.socat
-    pkgs.e2fsprogs
-    pkgs.squashfsTools
-    pkgs.libseccomp
-    pkgs.gdb
-    pkgs.nixfmt
-    pkgs.qemu_kvm
     bloodWrapper
     bloodDevWrapper
     bnixDev
