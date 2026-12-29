@@ -1,6 +1,6 @@
 ---
 name: nixos-system-rebuild
-description: Use when modifying NixOS configurations, testing system modules, or executing system switches. Enforces pre-flight checks, 5-stage validation pipeline, generation diffing, and automated rollback.
+description: Use when modifying NixOS configurations, testing system modules, or executing system switches. Enforces pre-flight checks, 6-stage validation pipeline, generation diffing, and automated rollback.
 ---
 
 # NixOS System Rebuild & Safe Deployment
@@ -17,7 +17,7 @@ digraph nixos_rebuild {
     "Pre-flight Checks" [shape=box];
     "Clean Working Tree?" [shape=diamond];
     "Stash or Commit WIP" [shape=box];
-    "Run 5-Stage Validation Pipeline" [shape=box];
+    "Run 6-Stage Validation Pipeline" [shape=box];
     "Validation Passed?" [shape=diamond];
     "Fix Static Violations" [shape=box];
     "Build System Derivation (nixos-rebuild build)" [shape=box];
@@ -32,12 +32,13 @@ digraph nixos_rebuild {
 
     "Pre-flight Checks" -> "Clean Working Tree?";
     "Clean Working Tree?" -> "Stash or Commit WIP" [label="no"];
-    "Stash or Commit WIP" -> "Run 5-Stage Validation Pipeline";
-    "Clean Working Tree?" -> "Run 5-Stage Validation Pipeline" [label="yes"];
-    "Run 5-Stage Validation Pipeline" -> "Validation Passed?";
+    "Stash or Commit WIP" -> "Run 6-Stage Validation Pipeline";
+    "Clean Working Tree?" -> "Run 6-Stage Validation Pipeline" [label="yes"];
+    "Run 6-Stage Validation Pipeline" -> "Validation Passed?";
     "Validation Passed?" -> "Fix Static Violations" [label="no"];
-    "Fix Static Violations" -> "Run 5-Stage Validation Pipeline";
+    "Fix Static Violations" -> "Run 6-Stage Validation Pipeline";
     "Validation Passed?" -> "Build System Derivation (nixos-rebuild build)" [label="yes"];
+    "Build System Derivation (nixos-rebuild build)" -> "Build Succeeded?";
     "Build System Derivation (nixos-rebuild build)" -> "Build Succeeded?";
     "Build Succeeded?" -> "Isolate & Debug Derivation Error" [label="no"];
     "Isolate & Debug Derivation Error" -> "Run 5-Stage Validation Pipeline";
@@ -70,25 +71,19 @@ digraph nixos_rebuild {
    nix-collect-garbage -d
    ```
 
-## Phase 2: 5-Stage Validation Pipeline
+## Phase 2: 6-Stage Validation Pipeline
 
 Run the validation suite before triggering any system build:
 
 ```bash
-# 1. Code Formatting
+# Full 6-stage pipeline (Values Schema, Alejandra, Statix, Deadnix, Flake, Nether Ward SAST)
+dots-validate
+
+# Or individual stages manually:
 nix fmt -- .
-
-# 2. Anti-pattern Analysis
 statix check .
-
-# 3. Dead Code Detection
 deadnix .
-
-# 4. Flake Output & Derivation Evaluation
 nix flake check --impure
-
-# 5. Pipeline Runner (if available)
-bash modules/scripts/validate.sh
 ```
 
 **Rule:** Every violation must be fixed before proceeding. Do not bypass `--no-check` or force switches on failing evaluations.

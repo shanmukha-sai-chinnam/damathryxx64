@@ -4,13 +4,12 @@
 
 1. **Verify Before Asserting**:
    - Never claim a task, build, or test is passing without executing the verification command and inspecting output.
-   - Always run verification in the local environment and report real evidence.
+   - Cite exact observed exit status, file paths, and command results.
 
-2. **Planning Mode Artifacts**:
-   - For multi-step tasks or architectural changes, write an `implementation_plan.md` artifact before modifying code.
-   - Include clear verification steps and user review sections.
-   - Conclude work with a `walkthrough.md` documenting changes and test outcomes.
+2. **Structured Tracking & Plans**:
+   - Use `update_steps` for multi-step work and create artifacts when extensive reports or design plans are needed.
+   - Keep progress concise and outcome-focused.
 
-3. **Tool Precision**:
-   - Use `replace_file_content` for single contiguous edits and `multi_replace_file_content` for multiple non-contiguous edits.
-   - Never use ad-hoc placeholder values or unverified assumptions.
+3. **Surgical Tool Precision**:
+   - Use `read_file` with targeted `StartLine`/`EndLine` ranges, `edit_file` for surgical edits, `write_file` for new files, and `run_command` for builds and tests.
+   - Never invent unverified paths, symbols, or command results.

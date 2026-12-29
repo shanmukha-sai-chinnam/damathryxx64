@@ -1,18 +1,26 @@
 {
-  "hooks": {
-    "post_file_edit": [
+  "post-edit-lint": {
+    "enabled": true,
+    "PostToolUse": [
       {
-        "description": "Run static linter or formatter based on modified file extension",
-        "command": "bash .agents/hooks/post-edit-lint.sh",
-        "env": {}
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .agents/hooks/post-edit-lint.sh",
+            "timeout": 15
+          }
+        ]
       }
-    ],
-
-    "pre_completion": [
+    ]
+  },
+  "pre-complete-verify": {
+    "enabled": true,
+    "Stop": [
       {
-        "description": "Verify test suite and clean git status before declaring completion",
+        "type": "command",
         "command": "bash .agents/hooks/pre-complete-verify.sh",
-        "env": {}
+        "timeout": 30
       }
     ]
   }

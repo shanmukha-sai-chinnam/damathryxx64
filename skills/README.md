@@ -4,7 +4,7 @@ First-party agent skills and rules managed declaratively within the `damathryxx6
 
 ## Architecture
 
-- **In-Tree Source**: All skills reside directly in `skills/skills/` and rules in `skills/rules/`.
+- **In-Tree Source**: All skills reside directly in `skills/skills/`.
 - **Activation**: `modules/ai/skills.nix` stages active skills and syncs them directly into `~/.gemini/config/skills/` on system activation or via `refresh-skills`.
 - **Zero Drift**: Zero external upstream remotes or runtime AST rewriting. All skills are versioned directly in this repository.
 
