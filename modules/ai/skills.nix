@@ -66,11 +66,11 @@
       fi
     done
 
-    # Prune stale/dangling agent files and sync custom agents
+    # Prune stale/dangling agent files and replace legacy symlinks
     for existing in "$AGENTS_DIR"/*; do
       if [ -e "$existing" ] || [ -L "$existing" ]; then
         aname=$(basename "$existing")
-        if [ ! -f "$STAGING_AGENTS/$aname" ]; then
+        if [ -L "$existing" ] || [ ! -f "$STAGING_AGENTS/$aname" ]; then
           rm -rf "$existing"
         fi
       fi
@@ -85,10 +85,10 @@
       done
     fi
 
-    # Copy staged items into active config
-    cp -r "$STAGING_SKILLS"/* "$SKILLS_DIR/" 2>/dev/null || true
-    cp -r "$STAGING_RULES"/* "$RULES_DIR/" 2>/dev/null || true
-    cp -r "$STAGING_AGENTS"/* "$AGENTS_DIR/" 2>/dev/null || true
+    # Copy staged items into active config (replacing any leftover symlinks)
+    cp -r --remove-destination "$STAGING_SKILLS"/* "$SKILLS_DIR/" 2>/dev/null || true
+    cp -r --remove-destination "$STAGING_RULES"/* "$RULES_DIR/" 2>/dev/null || true
+    cp -r --remove-destination "$STAGING_AGENTS"/* "$AGENTS_DIR/" 2>/dev/null || true
 
     # Ensure all deployed configs are writable for the user
     chmod -R u+w "$CONFIG_DIR" 2>/dev/null || true
