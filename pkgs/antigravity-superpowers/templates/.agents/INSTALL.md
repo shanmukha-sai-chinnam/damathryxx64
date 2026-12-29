@@ -1,64 +1,58 @@
 # Install Antigravity Superpowers Profile
 
-This package is a standalone Antigravity profile. It does not modify the original Superpowers source workflows.
+Standalone `.agents/` profile for Antigravity workspaces and `~/.gemini/config/` global setups.
 
 ## Prerequisites
 
-- Antigravity environment installed
-- Shell access
-- This repository available locally
+- Antigravity App, Antigravity CLI (`agy`), or IDE extension installed
+- Node.js 24+
 
 ## Install
 
 From your project root:
 
 ```bash
-npx antigravity-superpowers init
+antigravity-superpowers init
 ```
 
-Or manually:
+Or with Nix flake, MCP, and lifecycle hooks enabled:
 
 ```bash
-mkdir -p .agent
-cp -R /path/to/antigravity-superpowers-cli/templates/.agent/* .agent/
+antigravity-superpowers init --nix --mcp --hooks
 ```
 
-If your project already has `.agent/skills`, merge carefully and keep the versions you want.
+To install skills, custom agents, MCP config, and hooks globally into `~/.gemini/config/`:
+
+```bash
+antigravity-superpowers init --global --mcp --hooks
+```
 
 ## What Gets Installed
 
-- `.agent/AGENTS.md`
-- `.agent/task.md` (template only)
-- `.agent/skills/*`
-- `.agent/workflows/*`
-- `.agent/agents/*`
-- `.agent/tests/*`
-
-Runtime tracking file:
-
-- `docs/plans/task.md` in the target project root (created at runtime by skill flow, list-only table)
+- `.agents/AGENTS.md` (with `.agent -> .agents` compatibility symlink)
+- `.agents/agents/*` (`code-reviewer.md`, `wsl-systems-specialist.md`)
+- `.agents/skills/*`
+- `.agents/rules/*`
+- `.agents/hooks.json` and `.agents/hooks/*`
+- `.agents/tests/*`
 
 ## Verify Profile
 
 From your target project root:
 
 ```bash
-bash .agent/tests/run-tests.sh
+bash .agents/tests/run-tests.sh
 ```
-
-Expected result: all checks pass with zero failures.
 
 ## Usage Notes
 
-- This profile uses strict single-flow task execution.
-- Generic coding subagents are intentionally not used.
-- Browser automation can use `browser_subagent` when needed.
-- Skill references are local to `.agent/skills`.
+- Uses `.agents/` discovery roots with progressive-disclosure skills and custom YAML-frontmatter subagents.
+- Built-in Antigravity subagents (`research`, `browser`, `image-generator`, `self`) complement workspace agents.
 
 ## Update
 
-Re-run the CLI init with `--force` to update, then rerun validation:
+Re-run with `--force` to refresh templates, then re-verify:
 
 ```bash
-bash .agent/tests/run-tests.sh
+antigravity-superpowers init --force && bash .agents/tests/run-tests.sh
 ```

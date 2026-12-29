@@ -6,14 +6,17 @@
     CONFIG_DIR="$HOME/.gemini/config"
     SKILLS_DIR="$CONFIG_DIR/skills"
     RULES_DIR="$CONFIG_DIR/rules"
+    AGENTS_DIR="$CONFIG_DIR/agents"
+    WORKFLOWS_DIR="$CONFIG_DIR/workflows"
 
-    mkdir -p "$SKILLS_DIR" "$RULES_DIR"
+    mkdir -p "$SKILLS_DIR" "$RULES_DIR" "$AGENTS_DIR"
 
     STAGING_SKILLS=$(mktemp -d)
     STAGING_RULES=$(mktemp -d)
+    STAGING_AGENTS=$(mktemp -d)
 
     cleanup() {
-      rm -rf "$STAGING_SKILLS" "$STAGING_RULES"
+      rm -rf "$STAGING_SKILLS" "$STAGING_RULES" "$STAGING_AGENTS"
     }
     trap cleanup EXIT
 
@@ -37,6 +40,11 @@
       cp -r --no-preserve=mode "$SKILLS_SRC/rules"/* "$STAGING_RULES/" 2>/dev/null || true
     fi
 
+    AGENTS_SRC="${../../pkgs/antigravity-superpowers/templates/.agents/agents}"
+    if [ -d "$AGENTS_SRC" ]; then
+      cp -r --no-preserve=mode "$AGENTS_SRC"/*.md "$STAGING_AGENTS/" 2>/dev/null || true
+    fi
+
     # ── 2. Declarative Pruning & Synchronization ───────────────────────────
     # Prune any skill directory not in declared sources
     for existing in "$SKILLS_DIR"/*; do
@@ -58,9 +66,29 @@
       fi
     done
 
+    # Prune stale/dangling agent files and sync custom agents
+    for existing in "$AGENTS_DIR"/*; do
+      if [ -e "$existing" ] || [ -L "$existing" ]; then
+        aname=$(basename "$existing")
+        if [ ! -f "$STAGING_AGENTS/$aname" ]; then
+          rm -rf "$existing"
+        fi
+      fi
+    done
+
+    # Remove dangling legacy workflow symlinks (migrated to skills)
+    if [ -d "$WORKFLOWS_DIR" ]; then
+      for wf in "$WORKFLOWS_DIR"/*; do
+        if [ -L "$wf" ] && [ ! -e "$wf" ]; then
+          rm -f "$wf"
+        fi
+      done
+    fi
+
     # Copy staged items into active config
     cp -r "$STAGING_SKILLS"/* "$SKILLS_DIR/" 2>/dev/null || true
     cp -r "$STAGING_RULES"/* "$RULES_DIR/" 2>/dev/null || true
+    cp -r "$STAGING_AGENTS"/* "$AGENTS_DIR/" 2>/dev/null || true
 
     # Ensure all deployed configs are writable for the user
     chmod -R u+w "$CONFIG_DIR" 2>/dev/null || true

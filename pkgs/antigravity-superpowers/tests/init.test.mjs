@@ -108,8 +108,11 @@ test("init with --nix, --mcp, and --hooks provisions full toolset", async () => 
     const hasMcp = await pathExists(join(projectDir, ".agents", "mcp_config.json"));
     assert.equal(hasMcp, true, ".agents/mcp_config.json should be created");
 
-    const hasHooks = await pathExists(join(projectDir, ".agents", "hooks", "hooks.json"));
-    assert.equal(hasHooks, true, ".agents/hooks/hooks.json should be created");
+    const hasHooks = await pathExists(join(projectDir, ".agents", "hooks.json"));
+    assert.equal(hasHooks, true, ".agents/hooks.json should be created");
+
+    const hasReviewer = await pathExists(join(projectDir, ".agents", "agents", "code-reviewer.md"));
+    assert.equal(hasReviewer, true, ".agents/agents/code-reviewer.md should be created");
   } finally {
     await rm(projectDir, { recursive: true, force: true });
   }
@@ -124,6 +127,12 @@ test("check command validates initialized project profile", async () => {
 
     const checkResult = runCli(["check"], projectDir);
     assert.equal(checkResult.status, 0);
+
+    const profileResult = spawnSync("bash", [".agents/tests/run-tests.sh"], {
+      cwd: projectDir,
+      encoding: "utf8",
+    });
+    assert.equal(profileResult.status, 0, profileResult.stdout + profileResult.stderr);
   } finally {
     await rm(projectDir, { recursive: true, force: true });
   }
@@ -192,6 +201,12 @@ test("init --global installs to GEMINI_CONFIG_DIR", async () => {
 
     const hasMcp = await pathExists(join(globalDir, "mcp_config.json"));
     assert.equal(hasMcp, true, "global mcp_config.json should exist");
+
+    const hasGlobalHooks = await pathExists(join(globalDir, "hooks.json"));
+    assert.equal(hasGlobalHooks, true, "global hooks.json should exist");
+
+    const hasGlobalAgent = await pathExists(join(globalDir, "agents", "code-reviewer.md"));
+    assert.equal(hasGlobalAgent, true, "global code-reviewer agent should exist");
   } finally {
     await rm(globalDir, { recursive: true, force: true });
   }

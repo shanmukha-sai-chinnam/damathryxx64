@@ -54,8 +54,10 @@ try {
     "templates/.agents/skills/nixos-system-rebuild/SKILL.md",
     "templates/.agents/skills/nix-flake-management/SKILL.md",
     "templates/.agents/skills/nix-code-audit/SKILL.md",
+    "templates/.agents/agents/code-reviewer.md",
+    "templates/.agents/agents/wsl-systems-specialist.md",
     "templates/.agents/mcp/mcp_config.json",
-    "templates/.agents/hooks/hooks.json",
+    "templates/.agents/hooks.json",
   ];
 
   const missing = required.filter((path) => !packagedPaths.has(path));

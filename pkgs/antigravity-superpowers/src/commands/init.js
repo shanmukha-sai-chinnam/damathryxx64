@@ -180,6 +180,7 @@ export async function initCommand(args, { cwd, stdout, stderr }) {
       await mkdir(globalConfigDir, { recursive: true });
       const skillsSrc = join(templateDir, "skills");
       const rulesSrc = join(templateDir, "rules");
+      const agentsSrc = join(templateDir, "agents");
 
       if (await exists(skillsSrc)) {
         await copyDirectoryOverwritingSymlinks(skillsSrc, join(globalConfigDir, "skills"));
@@ -187,14 +188,22 @@ export async function initCommand(args, { cwd, stdout, stderr }) {
       if (await exists(rulesSrc)) {
         await copyDirectoryOverwritingSymlinks(rulesSrc, join(globalConfigDir, "rules"));
       }
+      if (await exists(agentsSrc)) {
+        await copyDirectoryOverwritingSymlinks(agentsSrc, join(globalConfigDir, "agents"));
+      }
       if (parsed.mcp && (await exists(join(templateDir, "mcp", "mcp_config.json")))) {
         await cp(
           join(templateDir, "mcp", "mcp_config.json"),
           join(globalConfigDir, "mcp_config.json"),
         );
       }
-      if (parsed.hooks && (await exists(join(templateDir, "hooks")))) {
-        await copyDirectoryOverwritingSymlinks(join(templateDir, "hooks"), join(globalConfigDir, "hooks"));
+      if (parsed.hooks) {
+        if (await exists(join(templateDir, "hooks.json"))) {
+          await cp(join(templateDir, "hooks.json"), join(globalConfigDir, "hooks.json"));
+        }
+        if (await exists(join(templateDir, "hooks"))) {
+          await copyDirectoryOverwritingSymlinks(join(templateDir, "hooks"), join(globalConfigDir, "hooks"));
+        }
       }
       stdout.write(`Installed Antigravity Superpowers globally at ${globalConfigDir}\n`);
       return 0;
@@ -255,8 +264,8 @@ export async function initCommand(args, { cwd, stdout, stderr }) {
     }
 
     // Optional Hooks configuration
-    if (parsed.hooks && (await exists(join(templateDir, "hooks")))) {
-      stdout.write("Configured lifecycle hooks at .agents/hooks/\n");
+    if (parsed.hooks && (await exists(join(templateDir, "hooks.json")))) {
+      stdout.write("Configured lifecycle hooks at .agents/hooks.json\n");
     }
 
     // Provide .agent backward-compatibility symlink

@@ -18,8 +18,9 @@ Repository-wide guidance and operating constraints for Antigravity agents in thi
   - `modules/ai/`: Antigravity CLI, Gemini CLI, in-tree Superpowers, declarative agent skills synchronizer (`skills.nix`), `refresh-skills`, and native MCP servers (`modules/ai/mcp.nix`).
   - `modules/security/`: Security policies, sudo rules, firewall, and ClamAV real-time inotify sentinel (`clamav.nix`).
   - `modules/nixos-wsl/`: In-tree NixOS-WSL modules and systemd-native shell wrappers.
-  - `pkgs/`: Custom in-tree packages (`clamav-sentinel`, `antigravity-superpowers`).
-  - `skills/`: Unified in-tree agent skills hub and declarative rules.
+  - `pkgs/`: Custom in-tree packages (`clamav-sentinel`, `antigravity-superpowers`, `mcp-server-typesafe`).
+  - `skills/`: Unified in-tree agent skills hub.
+  - `.agents/`: Workspace subagents (`agents/nix-auditor.md`, `agents/dots-maintainer.md`), dynamic workflows (`workflows/dots_maintain.py`), lifecycle hooks (`hooks.json`), skills, rules, and MCP config.
   - `docs/`: Minimalist Gruvbox architecture documentation hub, system topology, and component specs.
 
 ## Skill Discovery & Execution

@@ -46,10 +46,10 @@ echo "Checking required files..."
 required_files=(
   "$AGENT_DIR/AGENTS.md"
   "$AGENT_DIR/INSTALL.md"
-  "$AGENT_DIR/task.md"
-  "$AGENT_DIR/workflows/brainstorm.md"
-  "$AGENT_DIR/workflows/write-plan.md"
-  "$AGENT_DIR/workflows/execute-plan.md"
+  "$AGENT_DIR/hooks.json"
+  "$AGENT_DIR/hooks/post-edit-lint.sh"
+  "$AGENT_DIR/hooks/pre-complete-verify.sh"
+  "$AGENT_DIR/rules/workflow-discipline.md"
   "$AGENT_DIR/agents/code-reviewer.md"
   "$AGENT_DIR/agents/wsl-systems-specialist.md"
   "$SCRIPT_DIR/check-antigravity-profile.sh"
@@ -63,26 +63,15 @@ done
 require_absent "$ROOT_DIR/docs/plans/task.md"
 
 required_skills=(
-  "brainstorming"
-  "executing-plans"
-  "finishing-a-development-branch"
-  "receiving-code-review"
-  "requesting-code-review"
-  "systematic-debugging"
-  "test-driven-development"
-  "using-git-worktrees"
-  "using-superpowers"
-  "verification-before-completion"
-  "writing-plans"
-  "writing-skills"
-  "single-flow-task-execution"
-  "nixos-system-rebuild"
-  "nix-flake-management"
-  "nix-derivation-debugging"
+  "anti-slop-writing"
+  "autonomous-execution"
   "nix-code-audit"
-  "antigravity-mcp-integration"
-  "continuous-codebase-watching"
+  "nix-flake-management"
+  "nixos-system-rebuild"
   "nixos-wsl-interop"
+  "outcome-driven-reporting"
+  "persistent-memory-protocol"
+  "systematic-debugging"
   "windows-wsl-host-bridge"
 )
 
@@ -90,33 +79,37 @@ for skill in "${required_skills[@]}"; do
   require_file "$AGENT_DIR/skills/$skill/SKILL.md"
 done
 
-# Verify prompt template files for single-flow-task-execution
-require_file "$AGENT_DIR/skills/single-flow-task-execution/implementer-prompt.md"
-require_file "$AGENT_DIR/skills/single-flow-task-execution/spec-reviewer-prompt.md"
-require_file "$AGENT_DIR/skills/single-flow-task-execution/code-quality-reviewer-prompt.md"
-
 echo ""
-echo "Checking frontmatter..."
+echo "Checking skill and agent frontmatter..."
 
 for skill in "${required_skills[@]}"; do
   file="$AGENT_DIR/skills/$skill/SKILL.md"
 
-  if rg -q '^---$' "$file"; then
+  if grep -Eq '^---$' "$file"; then
     pass "$skill has frontmatter delimiters"
   else
     fail "$skill missing frontmatter delimiters"
   fi
 
-  if rg -q '^name:\s*[^[:space:]].*$' "$file"; then
+  if grep -Eq '^name:[[:space:]]*[^[:space:]].*$' "$file"; then
     pass "$skill has name field"
   else
     fail "$skill missing name field"
   fi
 
-  if rg -q '^description:\s*[^[:space:]].*$' "$file"; then
+  if grep -Eq '^description:[[:space:]]*[^[:space:]].*$' "$file"; then
     pass "$skill has description field"
   else
     fail "$skill missing description field"
+  fi
+done
+
+for agent in code-reviewer wsl-systems-specialist; do
+  file="$AGENT_DIR/agents/$agent.md"
+  if grep -Eq '^name:[[:space:]]*[^[:space:]].*$' "$file" && grep -Eq '^subagent:[[:space:]]*(true|false)' "$file"; then
+    pass "Agent $agent has modern Antigravity frontmatter"
+  else
+    fail "Agent $agent missing required Antigravity frontmatter"
   fi
 done
 
@@ -124,47 +117,42 @@ echo ""
 echo "Checking for unsupported legacy instructions..."
 
 legacy_patterns=(
-  'Skill tool'
-  'Task tool with'
-  'Task\("'
-  'Dispatch implementer subagent'
-  'Dispatch code-reviewer subagent'
   'Create TodoWrite'
   'Mark task complete in TodoWrite'
   'Use TodoWrite'
-  'superpowers:'
   'task_boundary'
   'find_by_name'
   'view_file_outline'
+  'replace_file_content'
 )
 
 for pattern in "${legacy_patterns[@]}"; do
-  if rg -q "$pattern" "$AGENT_DIR/skills"; then
-    fail "Legacy pattern found in skills: $pattern"
+  if grep -RqsE "$pattern" "$AGENT_DIR/skills" "$AGENT_DIR/AGENTS.md"; then
+    fail "Legacy pattern found: $pattern"
   else
     pass "Legacy pattern absent: $pattern"
   fi
 done
 
 echo ""
-echo "Checking AGENTS mapping contract..."
+echo "Checking AGENTS tool surface contract..."
 
 mapping_checks=(
-  'browser_subagent'
-  'Skill.*view_file'
+  'read_file'
+  'edit_file'
+  'write_file'
   'run_command'
-  'grep_search'
   'manage_task'
   'schedule'
-  'replace_file_content'
+  'invoke_subagent'
   'mcp_\*'
 )
 
 for pattern in "${mapping_checks[@]}"; do
-  if rg -q "$pattern" "$AGENT_DIR/AGENTS.md"; then
-    pass "AGENTS includes mapping: $pattern"
+  if grep -Eq "$pattern" "$AGENT_DIR/AGENTS.md"; then
+    pass "AGENTS references tool: $pattern"
   else
-    fail "AGENTS missing mapping: $pattern"
+    fail "AGENTS missing tool: $pattern"
   fi
 done
 

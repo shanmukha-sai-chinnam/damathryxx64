@@ -102,14 +102,119 @@
     exec ${pkgs.nh}/bin/nh os switch "$@"
   '';
 
+  dotsMaintain = pkgs.writeShellScriptBin "dots-maintain" ''
+        set -euo pipefail
+        REPO_DIR="${values.paths.dots_repo}"
+        DO_PULL=false
+        DO_UPDATE=false
+        DO_SWITCH=false
+        DO_CLEAN=false
+        SKIP_TESTS=false
+        PASS_ARGS=()
+
+        for arg in "$@"; do
+          case "$arg" in
+            --pull) DO_PULL=true ;;
+            --update) DO_UPDATE=true ;;
+            --switch) DO_SWITCH=true ;;
+            --clean) DO_CLEAN=true ;;
+            --all)
+              DO_PULL=true
+              DO_UPDATE=true
+              DO_SWITCH=true
+              DO_CLEAN=true
+              ;;
+            --skip-tests) SKIP_TESTS=true ;;
+            -h|--help)
+              cat <<'EOF'
+    Usage: dots-maintain [--pull] [--update] [--switch] [--clean] [--all] [--skip-tests]
+
+    Stages (safe dry-run by default unless --switch / --clean / --all is passed):
+      --pull        Fetch and rebase repository from origin (autostash enabled)
+      --update      Run nix flake update (and uv tool upgrade for non-Blood CLI tools)
+      [always]      Format Nix, run 6-stage dots-validate, repo unit tests, and dots-test-vm (nvd diff)
+      --switch      Apply live NixOS configuration (nh os switch), sync skills/agents, check systemd health
+      --clean       Run non-Blood store/journal cleanup (nh clean all --keep 3 --keep-since 3d)
+      --all         Run --pull --update --switch --clean
+      --skip-tests  Skip JS/Python/hook unit tests (dots-validate still runs)
+    EOF
+              exit 0
+              ;;
+            *)
+              PASS_ARGS+=("$arg")
+              ;;
+          esac
+        done
+
+        cd "$REPO_DIR"
+        STEP=1
+
+        if [ "$DO_PULL" = true ]; then
+          echo -e "\033[1;34m==>\033[0m \033[1m[''$STEP] Pulling latest changes from origin...\033[0m"
+          branch=$(${pkgs.git}/bin/git branch --show-current || echo "")
+          if [ -n "$branch" ]; then
+            ${pkgs.git}/bin/git fetch --no-write-fetch-head origin "$branch"
+            ${pkgs.git}/bin/git rebase --autostash "origin/$branch"
+          fi
+          STEP=$((STEP + 1))
+        fi
+
+        if [ "$DO_UPDATE" = true ]; then
+          echo -e "\033[1;34m==>\033[0m \033[1m[''$STEP] Updating flake.lock inputs...\033[0m"
+          ${config.nix.package}/bin/nix flake update
+          if command -v uv >/dev/null 2>&1; then
+            uv tool upgrade --all --quiet 2>/dev/null || true
+          fi
+          STEP=$((STEP + 1))
+        fi
+
+        echo -e "\033[1;34m==>\033[0m \033[1m[''$STEP] Formatting Nix & running 6-stage dots-validate...\033[0m"
+        ${dotsFmt}/bin/dots-fmt .
+        ${dotsValidate}/bin/dots-validate
+        STEP=$((STEP + 1))
+
+        if [ "$SKIP_TESTS" = false ]; then
+          echo -e "\033[1;34m==>\033[0m \033[1m[''$STEP] Running monorepo test suites...\033[0m"
+          if command -v node >/dev/null 2>&1 && [ -d "pkgs/antigravity-superpowers" ]; then
+            (cd pkgs/antigravity-superpowers && node --test tests/*.mjs && node scripts/check-pack.mjs)
+            node pkgs/antigravity-superpowers/bin/antigravity-superpowers.js check .
+          fi
+          if command -v python3 >/dev/null 2>&1; then
+            python3 -m unittest discover -s pkgs/clamav-scanner/tests -p "test_*.py"
+            python3 -m unittest discover -s pkgs/mcp-server-typesafe -p "test_*.py"
+            python3 -B .agents/tests/test_hooks.py
+          fi
+          STEP=$((STEP + 1))
+        fi
+
+        echo -e "\033[1;34m==>\033[0m \033[1m[''$STEP] Running ephemeral dry-build & closure diff (dots-test-vm)...\033[0m"
+        ${dotsTestVm}/bin/dots-test-vm
+        STEP=$((STEP + 1))
+
+        if [ "$DO_SWITCH" = true ]; then
+          echo -e "\033[1;34m==>\033[0m \033[1m[''$STEP] Activating live NixOS configuration...\033[0m"
+          ${dotsSwitch}/bin/dots-switch "''${PASS_ARGS[@]}"
+          if command -v refresh-skills >/dev/null 2>&1; then
+            refresh-skills
+          fi
+          echo -e "  ↳ Failed system units: $(systemctl --failed --no-legend | wc -l) | user units: $(systemctl --user --failed --no-legend | wc -l)"
+          STEP=$((STEP + 1))
+        else
+          echo -e "\033[1;33m==>\033[0m Dry-run complete. Re-run with \033[1mdots-maintain --switch\033[0m to activate live system."
+        fi
+
+        if [ "$DO_CLEAN" = true ]; then
+          echo -e "\033[1;34m==>\033[0m \033[1m[''$STEP] Cleaning old Nix generations & journals (Blood untouched)...\033[0m"
+          sudo journalctl --vacuum-time=7d || true
+          ${pkgs.nh}/bin/nh clean all --keep 3 --keep-since 3d
+        fi
+
+        echo -e "\033[1;32m[ok] dots-maintain completed successfully.\033[0m"
+  '';
+
   dotsUpgrade = pkgs.writeShellScriptBin "dots-upgrade" ''
     set -euo pipefail
-    REPO_DIR="${values.paths.dots_repo}"
-    cd "$REPO_DIR"
-    echo -e "\033[1;34m==>\033[0m \033[1m[1/2] Checking quality gates...\033[0m"
-    ${dotsValidate}/bin/dots-validate
-    echo -e "\033[1;34m==>\033[0m \033[1m[2/2] Updating flake inputs and switching system...\033[0m"
-    exec ${pkgs.nh}/bin/nh os switch --update "$@"
+    exec ${dotsMaintain}/bin/dots-maintain --update --switch "$@"
   '';
 
   dotsClean = pkgs.writeShellScriptBin "dots-clean" ''
@@ -191,6 +296,7 @@
     echo ""
     echo -e "\033[1;33mHandy Task Commands:\033[0m"
     echo "  dots-validate                  → Run full 6-stage validation (Values Schema, Alejandra, Statix, Deadnix, Flake, SAST Security)"
+    echo "  dots-maintain [--all]          → Unified workflow: --pull --update validate + tests + nvd diff [--switch] [--clean]"
     echo "  dots-test-vm                   → Safe dry build, nvd package diff & systemd activation check"
     echo "  dots-fmt                       → Format Nix expressions with Alejandra"
     echo "  dots-lint                      → Run Statix & Deadnix anti-pattern checks"
@@ -251,6 +357,7 @@ in {
     dotsLint
     dotsBuild
     dotsSwitch
+    dotsMaintain
     dotsUpgrade
     dotsClean
     dotsWorkspaceSync

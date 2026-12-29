@@ -14,7 +14,8 @@ All commands run inside NixOS-WSL:
 | **Dry Run** | `dots-test-vm` | Ephemeral dry build, nvd package version diff, systemd unit verification |
 | **Build** | `dots-build` | Dry-build system derivation with closure diff (`nh os build`) |
 | **Switch** | `dots-switch` | Apply live configuration (`nh os switch`) — requires explicit user approval |
-| **Upgrade** | `dots-upgrade` | Update all flake inputs, validate, build, and switch in one command |
+| **Maintain** | `dots-maintain` | Full update/validate/test/nvd-diff pipeline (`--update`, `--switch`, `--clean`, `--all`) |
+| **Upgrade** | `dots-upgrade` | Alias for `dots-maintain --update --switch` |
 | **Format** | `dots-fmt` | Format all Nix expressions with Alejandra (`nix fmt -- .`) |
 | **Lint** | `dots-lint` | Run Statix anti-pattern check and Deadnix dead code scan |
 | **Query** | `dots-val <key>` | Query key from [`values.json`](values.json) (e.g. `dots-val identity.username`) |

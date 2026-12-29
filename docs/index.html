@@ -564,8 +564,14 @@ PORT=$(dots-val gateway.port)</code></pre>
             <td>Explicit user instruction required</td>
           </tr>
           <tr>
+            <td><code>dots-maintain</code></td>
+            <td>Unified maintenance workflow: <code>--pull</code>, <code>--update</code>, validate, tests, <code>nvd diff</code>, optional <code>--switch</code> / <code>--clean</code></td>
+            <td>Dry-run unless <code>--switch</code></td>
+            <td>Explicit user instruction required for <code>--switch</code> / <code>--all</code></td>
+          </tr>
+          <tr>
             <td><code>dots-upgrade</code></td>
-            <td>Validate, update all flake inputs, build, and switch in one command</td>
+            <td>Shortcut for <code>dots-maintain --update --switch</code></td>
             <td>Live System Switch</td>
             <td>Explicit user instruction required</td>
           </tr>

@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .agents/hooks/post-edit-lint.sh",
+            "command": "bash ./hooks/post-edit-lint.sh",
             "timeout": 15
           }
         ]
@@ -19,7 +19,7 @@
     "Stop": [
       {
         "type": "command",
-        "command": "bash .agents/hooks/pre-complete-verify.sh",
+        "command": "bash ./hooks/pre-complete-verify.sh",
         "timeout": 30
       }
     ]
