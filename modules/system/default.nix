@@ -157,6 +157,9 @@ in {
     services = {
       docker-desktop-proxy-socket = {
         description = "Ensure Docker Desktop proxy socket is accessible to docker group";
+        # Docker Desktop creates a dozen+ sockets in rapid succession at startup,
+        # which exceeds systemd's default StartLimitBurst (5 in 10s).
+        startLimitIntervalSec = 0;
         serviceConfig = {
           Type = "oneshot";
           ExecStart = "${fixSocketPermissions}";
