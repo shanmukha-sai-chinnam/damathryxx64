@@ -96,15 +96,14 @@
           ;;
         --skip-tests) SKIP_TESTS=true ;;
         -h|--help)
-          cat <<'EOF'
-Usage: dots-maintain [--pull] [--update] [--switch] [--clean] [--all] [--skip-tests]
-  --pull        Fetch and rebase from origin (autostash)
-  --update      Update flake.lock inputs
-  --switch      Apply live NixOS switch, sync skills, and check systemd units
-  --clean       Vacuum journals and run nh clean all --keep 3 --keep-since 3d (Blood untouched)
-  --all         Run --pull --update --switch --clean
-  --skip-tests  Skip Python/hook unit tests (dots-validate still runs)
-EOF
+          printf '%s\n' \
+            "Usage: dots-maintain [--pull] [--update] [--switch] [--clean] [--all] [--skip-tests]" \
+            "  --pull        Fetch and rebase from origin (autostash)" \
+            "  --update      Update flake.lock inputs" \
+            "  --switch      Apply live NixOS switch, sync skills, and check systemd units" \
+            "  --clean       Vacuum journals and run nh clean all --keep 3 --keep-since 3d (Blood untouched)" \
+            "  --all         Run --pull --update --switch --clean" \
+            "  --skip-tests  Skip Python/hook unit tests (dots-validate still runs)"
           exit 0
           ;;
         *)
