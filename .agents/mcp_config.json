@@ -15,18 +15,6 @@
     "filesystem": {
       "command": "mcp-server-filesystem",
       "args": ["/home/damathryxx64/repositories"]
-    },
-    "fetch": {
-      "command": "mcp-server-fetch",
-      "args": []
-    },
-    "sequential-thinking": {
-      "command": "mcp-server-sequential-thinking",
-      "args": []
-    },
-    "typesafe": {
-      "command": "mcp-server-typesafe",
-      "args": []
     }
   }
 }

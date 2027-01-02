@@ -2,59 +2,21 @@
   pkgs,
   values ? (import ../../lib/values.nix),
   ...
-}: {
+}: let
+  cb = pkgs.writeShellScriptBin "cb" ''
+    if [ -t 0 ]; then
+      powershell.exe -NoProfile -Command Get-Clipboard 2>/dev/null | tr -d '\r'
+    else
+      clip.exe
+    fi
+  '';
+in {
   imports = [
     ./blood.nix
     ./task-runners.nix
   ];
 
   programs = {
-    zsh = {
-      enable = true;
-      enableCompletion = true;
-      enableBashCompletion = true;
-
-      shellAliases = {
-        validate = "dots-validate";
-        switch = "dots-switch";
-        maintain = "dots-maintain";
-        test-vm = "dots-test-vm";
-        dots-status = "git status -sb";
-        sync-skills = "refresh-skills";
-      };
-
-      setOptions = [
-        "AUTO_CD"
-        "AUTO_PUSHD"
-        "PUSHD_IGNORE_DUPS"
-        "PUSHD_SILENT"
-        "EXTENDED_HISTORY"
-        "HIST_EXPIRE_DUPS_FIRST"
-        "HIST_IGNORE_DUPS"
-        "HIST_IGNORE_ALL_DUPS"
-        "HIST_FIND_NO_DUPS"
-        "HIST_IGNORE_SPACE"
-        "HIST_SAVE_NO_DUPS"
-        "SHARE_HISTORY"
-        "INTERACTIVE_COMMENTS"
-      ];
-
-      shellInit = ''
-        export ZSH_DISABLE_COMPFIX="true"
-      '';
-
-      interactiveShellInit = ''
-        # WSL clipboard bridge
-        cb() {
-          if [ -t 0 ]; then
-            powershell.exe -NoProfile -Command Get-Clipboard 2>/dev/null | tr -d '\r'
-          else
-            clip.exe
-          fi
-        }
-      '';
-    };
-
     git = {
       enable = true;
       config = {
@@ -74,11 +36,11 @@
     command-not-found.enable = false;
   };
 
-  # AI agent & build essentials (NixOS, Antigravity, Blood/bnix)
   environment = {
     localBinInPath = true;
 
     systemPackages = with pkgs; [
+      cb
       gh
       unzip
       fd
@@ -88,25 +50,10 @@
       jq
       curl
       openssl
-
-      # Compilers and language runtimes
-      (python3.withPackages (ps: [ps.pip]))
+      python3
       nodejs
       uv
-      gcc
-      clang
-      cmake
-      gnumake
-      pkg-config
       nixd
     ];
-
-    pathsToLink = [
-      "/share/zsh"
-      "/share/bash-completion"
-    ];
-    shells = [pkgs.zsh];
   };
-
-  users.defaultUserShell = pkgs.zsh;
 }

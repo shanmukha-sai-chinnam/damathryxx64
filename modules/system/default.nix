@@ -47,7 +47,6 @@ in {
     docker-desktop.enable = true;
     interop.includePath = true;
     ssh-agent.enable = true;
-    usbip.enable = true;
     extraBin = with pkgs; [
       {src = "${coreutils}/bin/id";}
       {src = "${coreutils}/bin/mkdir";}
@@ -95,16 +94,6 @@ in {
       text = "${fixSocketPermissions}";
     };
     stateVersion = values.system.state_version;
-  };
-
-  # ── Fonts & Typography ───────────────────────────────────────────────────
-  fonts = {
-    packages = with pkgs; [
-      cascadia-code
-      nerd-fonts.caskaydia-cove
-      nerd-fonts.fira-code
-    ];
-    fontconfig.defaultFonts.monospace = ["CascadiaCode Nerd Font"];
   };
 
   # ── Docker Desktop Integration ───────────────────────────────────────────

@@ -8,7 +8,7 @@
     ./system
     ./environment
     ./ai
-    ./security
+    ./security/clamav.nix
   ];
 
   # Grouped system and sentinel services

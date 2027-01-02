@@ -5,9 +5,6 @@
 
     CONFIG_DIR="$HOME/.gemini/config"
     SKILLS_DIR="$CONFIG_DIR/skills"
-    RULES_DIR="$CONFIG_DIR/rules"
-    AGENTS_DIR="$CONFIG_DIR/agents"
-    WORKFLOWS_DIR="$CONFIG_DIR/workflows"
 
     mkdir -p "$SKILLS_DIR"
 
@@ -17,19 +14,13 @@
     }
     trap cleanup EXIT
 
-    SKILLS_SRC="${../../skills}"
-    if [ -d "$SKILLS_SRC/skills" ]; then
-      for cat in "$SKILLS_SRC/skills"/*; do
-        [ -d "$cat" ] || continue
-        for skill in "$cat"/*; do
-          if [ -d "$skill" ] && [ -f "$skill/SKILL.md" ]; then
-            sname=$(basename "$skill")
-            mkdir -p "$STAGING_SKILLS/$sname"
-            cp -r --no-preserve=mode "$skill"/* "$STAGING_SKILLS/$sname/"
-          fi
-        done
-      done
-    fi
+    for skill in ${../../skills}/*; do
+      if [ -d "$skill" ] && [ -f "$skill/SKILL.md" ]; then
+        sname=$(basename "$skill")
+        mkdir -p "$STAGING_SKILLS/$sname"
+        cp -r --no-preserve=mode "$skill"/* "$STAGING_SKILLS/$sname/"
+      fi
+    done
 
     for existing in "$SKILLS_DIR"/*; do
       if [ -d "$existing" ]; then
@@ -38,8 +29,7 @@
       fi
     done
 
-    # Remove stale legacy rules, agents, and workflow symlinks from ~/.gemini/config
-    for stale_dir in "$RULES_DIR" "$AGENTS_DIR" "$WORKFLOWS_DIR"; do
+    for stale_dir in "$CONFIG_DIR/rules" "$CONFIG_DIR/agents" "$CONFIG_DIR/workflows"; do
       if [ -d "$stale_dir" ]; then
         find "$stale_dir" -mindepth 1 -maxdepth 1 -delete 2>/dev/null || true
       fi

@@ -146,13 +146,4 @@ in {
   ];
 
   environment.extraInit = bloodPathSnippet;
-
-  programs.zsh = {
-    shellInit = bloodPathSnippet;
-    shellAliases = {
-      bnix-cd = "cd ${bnixRepo}";
-      bloody-cd = "cd ${bnixRepo}";
-      bloody-dev = "bnix-dev";
-    };
-  };
 }

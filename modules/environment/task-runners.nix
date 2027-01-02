@@ -138,7 +138,6 @@
     if [ "$SKIP_TESTS" = false ] && command -v python3 >/dev/null 2>&1; then
       echo "==> Running unit & hook tests..."
       python3 -m unittest discover -s pkgs/clamav-scanner/tests -p "test_*.py"
-      python3 -m unittest discover -s pkgs/mcp-server-typesafe -p "test_*.py"
       python3 -B .agents/tests/test_hooks.py
     fi
 
