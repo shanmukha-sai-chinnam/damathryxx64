@@ -32,8 +32,7 @@
   "github": {
     "owner": "shanmukha-sai-chinnam",
     "repo": "damathryxx64",
-    "default_branch": "trunk",
-    "pages_url": "https://shanmukha-sai-chinnam.github.io/damathryxx64/"
+    "default_branch": "trunk"
   },
   "security": {
     "clamav": {

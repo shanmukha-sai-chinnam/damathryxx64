@@ -29,4 +29,4 @@ Run this workflow to update, validate, test, dry-build, and (when explicitly aut
    - Ask explicit confirmation before running `dots-maintain --switch` (or `dots-maintain --switch --clean`), unless already authorized in the current request.
 4. **Activate, Verify & Push**:
    - After `dots-switch`, verify `systemctl --failed` and `systemctl --user --failed` report zero failed units.
-   - Stage changes, commit cleanly, push to `origin/trunk`, and verify remote `CI Quality Gates` and `Deploy Documentation to GitHub Pages` with `gh run watch`.
+   - Stage changes, commit cleanly, push to `origin/trunk`, and verify remote `CI Quality Gates` with `gh run watch`.

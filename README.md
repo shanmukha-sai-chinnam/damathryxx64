@@ -1,27 +1,17 @@
 # damathryxx64
 
-Unified declarative NixOS-WSL monorepo, in-tree AI agent skills hub, and real-time security sentinels.
+Declarative NixOS-WSL configuration, custom packages, and Antigravity setup.
 
-All architecture documentation, system topology diagrams, module specifications, and agent skills are published at the **[Documentation Hub](https://shanmukha-sai-chinnam.github.io/damathryxx64/)** (source: [`docs/index.html`](docs/index.html)).
+## Common Commands
 
-## Quick Reference Commands
-
-All commands run inside NixOS-WSL:
-
-| Task | Command | Purpose |
+| Task | Command | What it does |
 |---|---|---|
-| **Validate** | `dots-validate` | 6-stage check: Schema, Alejandra format, Statix, Deadnix, Flake check, and Nether Ward SAST |
-| **Dry Run** | `dots-test-vm` | Ephemeral dry build, nvd package version diff, systemd unit verification |
-| **Build** | `dots-build` | Dry-build system derivation with closure diff (`nh os build`) |
-| **Switch** | `dots-switch` | Apply live configuration (`nh os switch`) — requires explicit user approval |
-| **Maintain** | `dots-maintain` | Full update/validate/test/nvd-diff pipeline (`--update`, `--switch`, `--clean`, `--all`) |
-| **Upgrade** | `dots-upgrade` | Alias for `dots-maintain --update --switch` |
-| **Format** | `dots-fmt` | Format all Nix expressions with Alejandra (`nix fmt -- .`) |
-| **Lint** | `dots-lint` | Run Statix anti-pattern check and Deadnix dead code scan |
-| **Query** | `dots-val <key>` | Query key from [`values.json`](values.json) (e.g. `dots-val identity.username`) |
-| **AI Agent** | `agy` / `agy2` | Launch Antigravity CLI in NixOS or Antigravity 2.0 on Windows host |
-| **Blood / bnix** | `bnix-dev` / `blood` | Run `bloody-nix` checks/tests in its flake devShell with Blood shims and `lld` |
-| **Skills Sync** | `refresh-skills` | Synchronize in-tree declarative skills to `~/.gemini/config/skills` |
-| **Clipboard** | `cb` | Bidirectional clipboard bridge: pipe to copy (`cat file \| cb`), bare to paste |
-
-Detailed technical specifications, component guides, and configuration references reside in the [Interactive Dashboard](https://shanmukha-sai-chinnam.github.io/damathryxx64/).
+| **Maintain** | `dots-maintain` | Pull, update `flake.lock`, validate, run tests, and dry-build (`--update`, `--switch`, `--clean`, `--all`) |
+| **Validate** | `dots-validate` | Check `values.json`, `alejandra`, `statix`, `deadnix`, `nix flake check`, and `nether-ward` SAST |
+| **Dry Run** | `dots-test-vm` | Dry-build NixOS and print `nvd diff` against `/run/current-system` |
+| **Switch** | `dots-switch` | Apply live NixOS config (`nh os switch`) after user confirmation |
+| **Format / Lint** | `dots-fmt` / `dots-lint` | Run Alejandra / Statix + Deadnix |
+| **Config Query** | `dots-val <key>` | Read a key from [`values.json`](values.json) |
+| **Antigravity** | `agy` / `agy2` | Antigravity CLI in WSL / Antigravity app on Windows |
+| **Blood / bnix** | `bnix-dev` / `blood` | Run `bloody-nix` checks/tests with Blood toolchains |
+| **Sync Skills** | `refresh-skills` | Sync skills and custom agents to `~/.gemini/config/` |

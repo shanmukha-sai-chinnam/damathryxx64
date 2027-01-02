@@ -1,148 +1,49 @@
 ---
 name: nixos-system-rebuild
-description: Use when modifying NixOS configurations, testing system modules, or executing system switches. Enforces pre-flight checks, 6-stage validation pipeline, generation diffing, and automated rollback.
+description: Use when modifying NixOS configurations, testing system modules, or executing system switches. Enforces pre-flight checks, 6-stage validation pipeline, generation diffing, and rollback.
 ---
 
-# NixOS System Rebuild & Safe Deployment
+# NixOS System Rebuild
 
-Disciplined workflow for safely rebuilding, evaluating, verifying, and activating NixOS systems in NixOS-WSL environments.
+Build and diff before switching live NixOS.
 
-**Core Principle:** Always build and diff before switching. Never introduce unmanaged mutable state or commit broken flake configurations.
+## 1. Pre-flight
 
-## The Rebuild Lifecycle
-
-```dot
-digraph nixos_rebuild {
-    rankdir=TB;
-    "Pre-flight Checks" [shape=box];
-    "Clean Working Tree?" [shape=diamond];
-    "Stash or Commit WIP" [shape=box];
-    "Run 6-Stage Validation Pipeline" [shape=box];
-    "Validation Passed?" [shape=diamond];
-    "Fix Static Violations" [shape=box];
-    "Build System Derivation (nixos-rebuild build)" [shape=box];
-    "Build Succeeded?" [shape=diamond];
-    "Isolate & Debug Derivation Error" [shape=box];
-    "Inspect Closure Diff (nvd / diff-closures)" [shape=box];
-    "Activate Switch (nixos-rebuild switch)" [shape=box];
-    "Verify System & Services" [shape=box];
-    "All Services Healthy?" [shape=diamond];
-    "Auto-Rollback (nixos-rebuild switch --rollback)" [shape=box style=filled fillcolor=lightcoral];
-    "Rebuild Complete" [shape=doublecircle style=filled fillcolor=lightgreen];
-
-    "Pre-flight Checks" -> "Clean Working Tree?";
-    "Clean Working Tree?" -> "Stash or Commit WIP" [label="no"];
-    "Stash or Commit WIP" -> "Run 6-Stage Validation Pipeline";
-    "Clean Working Tree?" -> "Run 6-Stage Validation Pipeline" [label="yes"];
-    "Run 6-Stage Validation Pipeline" -> "Validation Passed?";
-    "Validation Passed?" -> "Fix Static Violations" [label="no"];
-    "Fix Static Violations" -> "Run 6-Stage Validation Pipeline";
-    "Validation Passed?" -> "Build System Derivation (nixos-rebuild build)" [label="yes"];
-    "Build System Derivation (nixos-rebuild build)" -> "Build Succeeded?";
-    "Build System Derivation (nixos-rebuild build)" -> "Build Succeeded?";
-    "Build Succeeded?" -> "Isolate & Debug Derivation Error" [label="no"];
-    "Isolate & Debug Derivation Error" -> "Run 5-Stage Validation Pipeline";
-    "Build Succeeded?" -> "Inspect Closure Diff (nvd / diff-closures)" [label="yes"];
-    "Inspect Closure Diff (nvd / diff-closures)" -> "Activate Switch (nixos-rebuild switch)";
-    "Activate Switch (nixos-rebuild switch)" -> "Verify System & Services";
-    "Verify System & Services" -> "All Services Healthy?";
-    "All Services Healthy?" -> "Auto-Rollback (nixos-rebuild switch --rollback)" [label="no"];
-    "All Services Healthy?" -> "Rebuild Complete" [label="yes"];
-}
-```
-
-## Phase 1: Pre-flight Checks
-
-1. **Verify Git State**: Nix flakes only see files tracked by Git!
-   ```bash
-   git status
-   ```
-   If new files exist, stage them intent-to-add so the Nix evaluator can see them:
-   ```bash
-   git add -N <new-file>
-   ```
-
-2. **Verify Disk Space in Nix Store**:
-   ```bash
-   df -h /nix
-   ```
-   If disk usage exceeds 90%, run garbage collection before rebuilding:
-   ```bash
-   nix-collect-garbage -d
-   ```
-
-## Phase 2: 6-Stage Validation Pipeline
-
-Run the validation suite before triggering any system build:
+Flakes only see Git-tracked files. Check state and stage any new files before evaluating:
 
 ```bash
-# Full 6-stage pipeline (Values Schema, Alejandra, Statix, Deadnix, Flake, Nether Ward SAST)
+git status -sb
+git add -N <new-file>
+```
+
+## 2. Validate (`dots-validate`)
+
+Run the 6-stage validation suite (`values.json`, Alejandra, Statix, Deadnix, `nix flake check --impure`, Nether Ward SAST):
+
+```bash
 dots-validate
-
-# Or individual stages manually:
-nix fmt -- .
-statix check .
-deadnix .
-nix flake check --impure
 ```
 
-**Rule:** Every violation must be fixed before proceeding. Do not bypass `--no-check` or force switches on failing evaluations.
-
-## Phase 3: Build Before Switch
-
-Always test compilation without activating:
+## 3. Dry-Build & Closure Diff
 
 ```bash
-sudo nixos-rebuild build --flake .#nixos --show-trace
+dots-test-vm
 ```
 
-This creates a `./result` symlink pointing to the newly generated system closure in `/nix/store/` without touching running services or switching the boot loader.
+This builds the toplevel derivation without switching and prints `nvd diff /run/current-system ./result`.
 
-## Phase 4: Inspect Closure Diff
-
-Before activating, inspect what packages and versions are changing:
+## 4. Switch & Health Check (Explicit Approval Required)
 
 ```bash
-# Using nvd (if installed):
-nvd diff /run/current-system ./result
-
-# Or using native nix store diff:
-nix store diff-closures /run/current-system ./result
+dots-switch
+systemctl --failed --no-legend
+systemctl --user --failed --no-legend
+refresh-skills
 ```
 
-Verify that only expected changes are being introduced.
-
-## Phase 5: Safe Activation & Health Verification
-
-Activate the new configuration:
+## 5. Rollback
 
 ```bash
-sudo nixos-rebuild switch --flake .#nixos
+sudo nixos-rebuild switch --rollback
+journalctl -xe --no-pager -n 100
 ```
-
-Immediately test system health:
-
-```bash
-# Check user systemd units
-systemctl --user --failed
-
-# Check system systemd units
-systemctl --failed
-
-# Check active agent skills sync status
-dots-sync-skills status
-```
-
-## Phase 6: Automated Rollback Procedure
-
-If any critical unit or service fails to activate:
-
-1. **Rollback instantly**:
-   ```bash
-   sudo nixos-rebuild switch --rollback
-   ```
-2. **Document failure logs**:
-   ```bash
-   journalctl -xe --no-pager -n 100
-   ```
-3. **Diagnose and remediate** using `nix-derivation-debugging` or `systematic-debugging`.

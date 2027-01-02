@@ -85,7 +85,6 @@
     localBinInPath = true;
 
     systemPackages = with pkgs; [
-      # Search, JSON, network & process utilities used by agents
       gh
       unzip
       fd
@@ -94,9 +93,7 @@
       killall
       jq
       curl
-      pciutils
       openssl
-      libnotify
 
       # Compilers and language runtimes
       (python3.withPackages (ps: [ps.pip]))

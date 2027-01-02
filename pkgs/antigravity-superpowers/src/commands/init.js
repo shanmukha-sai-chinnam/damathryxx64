@@ -278,9 +278,6 @@ export async function initCommand(args, { cwd, stdout, stderr }) {
 
     stdout.write(`Initialized Antigravity Superpowers profile at ${agentsDir}\n`);
     stdout.write("Next step: bash .agents/tests/run-tests.sh\n");
-    stdout.write(
-      "Note: docs/plans/task.md is created at runtime by skills when task tracking starts.\n",
-    );
     return 0;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

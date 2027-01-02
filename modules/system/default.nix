@@ -191,13 +191,7 @@ in {
       alejandra
       statix
       deadnix
-      nix-output-monitor
-      nix-fast-build
       nvd
-      nurl
-      nix-init
-      nix-update
-      cachix
       docker
       docker-compose
       inotify-tools

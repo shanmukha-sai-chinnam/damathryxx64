@@ -1,8 +1,6 @@
 # antigravity-superpowers
 
-CLI toolkit to initialize, validate, and synchronize the Antigravity Superpowers profile for Antigravity 2.0.
-
-Full documentation and architecture specifications reside at the **[Documentation Hub](https://shanmukha-sai-chinnam.github.io/damathryxx64/)**.
+CLI to initialize, validate, and sync `.agents/` profiles for Antigravity.
 
 ## Quick Start
 

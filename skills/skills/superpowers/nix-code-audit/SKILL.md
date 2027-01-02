@@ -1,83 +1,21 @@
 ---
 name: nix-code-audit
-description: Use before committing Nix code or when auditing NixOS modules for code quality, formatting, dead declarations, and antipatterns.
+description: Use before committing Nix code or when auditing NixOS modules for formatting, dead declarations, and code quality.
 ---
 
-# Nix Code Quality & Static Audit
+# Nix Code Audit
 
-Standardized audit workflow for Nix expressions, NixOS modules, and flakes.
-
-## The Triple-Linter Pipeline
-
-Every Nix repository must run and pass three static checks:
+Run static checks before committing Nix changes:
 
 ```bash
-# 1. Opinionated Code Formatter
 nix fmt -- .
-
-# 2. Anti-pattern & Idiom Checker
 statix check .
-
-# 3. Dead / Unused Declaration Detection
 deadnix .
 ```
 
-## Common Anti-patterns and Remediations
+## Common Fixes
 
-### 1. The `with pkgs;` Scope Pollution
-**Bad:**
-```nix
-environment.systemPackages = with pkgs; [
-  git
-  vim
-];
-```
-*Why bad:* Obscures package origins, breaks static analysis, and introduces namespace collisions.
-
-**Better:**
-```nix
-environment.systemPackages = [
-  pkgs.git
-  pkgs.vim
-];
-```
-*(Exception: Local lists within dedicated `let ... in` bindings or `with pkgs; [...]` in single package arrays where scoped cleanly.)*
-
-### 2. Unneeded `rec` Sets
-**Bad:**
-```nix
-rec {
-  a = 1;
-  b = 2; # Does not reference 'a'
-}
-```
-*Fix:* Remove `rec` if attributes don't reference other attributes in the same set.
-
-### 3. Redundant `let ... in` Bindings
-**Bad:**
-```nix
-let
-  myVal = 123;
-in
-myVal
-```
-*Fix:* Simplify directly to `123`.
-
-### 4. Dead / Unused Arguments
-**Bad:**
-```nix
-{ pkgs, lib, config, ... }:
-{
-  environment.systemPackages = [ pkgs.git ];
-}
-```
-*Fix:* Remove unused arguments (`lib`, `config`).
-
-## Module Option Schema Standards
-
-When writing NixOS or Home Manager modules:
-
-1. Always provide explicit types (`types.bool`, `types.str`, `types.listOf types.package`, `types.submodule`).
-2. Use `mkEnableOption "feature name"` for simple booleans.
-3. Provide descriptive `description = "..."` on every option.
-4. Wrap module configuration blocks in `lib.mkIf cfg.enable { ... }`.
+1. **Avoid unused `with pkgs;`**: Prefix package names (`pkgs.git`) outside small package lists.
+2. **Avoid unneeded `rec`**: Drop `rec` when attributes don't reference siblings in the same set.
+3. **Remove dead bindings/args**: Remove unused `let` bindings and unused module arguments (`lib`, `config`, `values`).
+4. **Module options**: Give options explicit `types.*`, `description`, `mkEnableOption` for booleans, and guard config with `lib.mkIf cfg.enable`.
