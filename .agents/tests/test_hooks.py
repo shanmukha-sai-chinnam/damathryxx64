@@ -66,7 +66,6 @@ def main() -> None:
     # 4. Validate native hooks.json schema and relative hook commands.
     for hooks_file in [
         ROOT / ".agents" / "hooks.json",
-        ROOT / "pkgs" / "antigravity-superpowers" / "templates" / ".agents" / "hooks.json",
     ]:
         cfg = json.loads(hooks_file.read_text(encoding="utf-8"))
         for _, entry in cfg.items():
@@ -88,9 +87,7 @@ def main() -> None:
         "define_subagent", "send_message", "manage_subagents", "call_mcp_tool",
         "list_resources", "read_resource",
     }
-    agent_files = list((ROOT / ".agents" / "agents").glob("*.md")) + list(
-        (ROOT / "pkgs" / "antigravity-superpowers" / "templates" / ".agents" / "agents").glob("*.md")
-    )
+    agent_files = list((ROOT / ".agents" / "agents").glob("*.md"))
     assert agent_files
     for af in agent_files:
         text = af.read_text(encoding="utf-8")

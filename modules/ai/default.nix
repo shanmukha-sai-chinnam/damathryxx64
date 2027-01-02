@@ -59,7 +59,6 @@
 in {
   imports = [
     ./skills.nix
-    ./superpowers.nix
     ./mcp.nix
     ./nether-ward.nix
   ];
@@ -70,6 +69,4 @@ in {
     agy2Launcher
     antigravity2Launcher
   ];
-
-  programs.antigravity-superpowers.enable = true;
 }

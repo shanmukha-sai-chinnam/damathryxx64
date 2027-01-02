@@ -36,37 +36,4 @@
       platforms = platforms.linux;
     };
   };
-
-  antigravity-superpowers = pkgs.stdenv.mkDerivation {
-    pname = "antigravity-superpowers";
-    version = "0.4.0";
-    src = ./antigravity-superpowers;
-
-    nativeBuildInputs = [pkgs.makeWrapper];
-    buildInputs = [pkgs.nodejs];
-
-    installPhase = ''
-      runHook preInstall
-
-      mkdir -p $out/lib/antigravity-superpowers
-      cp -r bin src templates package.json README.md $out/lib/antigravity-superpowers/
-      rm -rf $out/lib/antigravity-superpowers/templates/.agents/skills
-      mkdir -p $out/lib/antigravity-superpowers/templates/.agents/skills
-      cp -r -L ${../skills/skills/superpowers}/* $out/lib/antigravity-superpowers/templates/.agents/skills/
-
-      mkdir -p $out/bin
-      makeWrapper ${pkgs.nodejs}/bin/node $out/bin/antigravity-superpowers \
-        --add-flags "$out/lib/antigravity-superpowers/bin/antigravity-superpowers.js"
-
-      runHook postInstall
-    '';
-
-    meta = with pkgs.lib; {
-      description = "CLI to initialize the Antigravity Superpowers profile for modern Antigravity 2.0";
-      homepage = "https://github.com/shanmukha-sai-chinnam/damathryxx64";
-      license = licenses.mit;
-      maintainers = ["damathryxx64"];
-      mainProgram = "antigravity-superpowers";
-    };
-  };
 }

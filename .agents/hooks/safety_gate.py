@@ -35,7 +35,7 @@ def main():
 
     ask_rules = [
         (
-            r"\b(nixos-rebuild\s+switch|nh\s+os\s+switch|dots-switch|dots-upgrade|dots-workspace-sync)\b"
+            r"\b(nixos-rebuild\s+switch|nh\s+os\s+switch|dots-switch)\b"
             r"|\bdots-maintain\b[^\n;|&]*\s(--switch|--all)\b",
             "System switch commands mutate the live NixOS generation and require explicit user authorization per AGENTS.md.",
         ),

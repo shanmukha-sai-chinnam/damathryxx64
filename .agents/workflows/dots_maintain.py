@@ -44,8 +44,6 @@ async def run(scope):
     async def run_tests():
         return await scope.agent(
             "Run the repository test suites in damathryxx64: "
-            "`(cd pkgs/antigravity-superpowers && node --test tests/*.mjs && node scripts/check-pack.mjs)`, "
-            "`node pkgs/antigravity-superpowers/bin/antigravity-superpowers.js check .`, "
             "`python3 -m unittest discover -s pkgs/clamav-scanner/tests -p 'test_*.py'`, "
             "`python3 -m unittest discover -s pkgs/mcp-server-typesafe -p 'test_*.py'`, and "
             "`nix shell --inputs-from . nixpkgs#alejandra nixpkgs#deadnix -c python3 -B .agents/tests/test_hooks.py`. "

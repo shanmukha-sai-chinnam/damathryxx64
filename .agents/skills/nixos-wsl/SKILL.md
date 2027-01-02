@@ -13,10 +13,10 @@ Use this guide when editing NixOS modules, flakes, or packages in `damathryxx64`
 
 | Area | Path | Covers |
 |---|---|---|
-| Flake & host | `flake.nix`, `modules/configuration.nix` | Flake outputs and module imports |
+| Flake & host | `flake.nix`, `modules/configuration.nix` | Upstream `nixos-wsl` input, flake outputs, host modules |
 | System | `modules/system/default.nix`, `resilience.nix` | WSL2 boot timeout, `.wslconfig`, fonts, Docker socket watcher, zram, Nix/`nh` |
 | Environment | `modules/environment/default.nix`, `blood.nix`, `task-runners.nix` | Minimal Zsh/Bash, `direnv`, `dots-*` runners, compilers, Blood/`bnix` |
-| AI | `modules/ai/default.nix`, `skills.nix`, `mcp.nix`, `nether-ward.nix`, `superpowers.nix` | `agy`/`agy2`, skill/agent sync, MCP servers, Nether Ward |
+| AI | `modules/ai/default.nix`, `skills.nix`, `mcp.nix`, `nether-ward.nix` | `agy`/`agy2`, skill sync, MCP servers, Nether Ward |
 | Security | `modules/security/default.nix`, `clamav.nix` | Firewall, sudo rule, ClamAV file watcher |
 
 ## Checks & Builds

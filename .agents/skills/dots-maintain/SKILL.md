@@ -22,7 +22,7 @@ Run this workflow to update, validate, test, dry-build, and (when explicitly aut
 1. **Pre-flight**:
    - Run `git status -sb` inside the `damathryxx64` repository. Confirm Blood toolchains/caches (`~/.blood`, `~/.cache/blood`) remain untouched.
 2. **Update & Fix**:
-   - Run `dots-maintain --update` (updates `flake.lock`, formats Nix files, runs 6-stage `dots-validate`, executes `antigravity-superpowers`, `clamav-scanner`, `mcp-server-typesafe`, and `.agents/tests/test_hooks.py` tests, and runs `dots-test-vm`).
+   - Run `dots-maintain --update` (updates `flake.lock`, formats Nix files, runs 6-stage `dots-validate`, executes `clamav-scanner`, `mcp-server-typesafe`, and `.agents/tests/test_hooks.py` tests, and runs `dots-test-vm`).
    - If a flake update introduces deprecation, lint, or test failures, fix them in `modules/` or `pkgs/` and re-run `dots-validate`.
 3. **Confirm Before Mutating Live System**:
    - Present the `flake.lock` summary and `nvd diff`.

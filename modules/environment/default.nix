@@ -16,16 +16,10 @@
 
       shellAliases = {
         validate = "dots-validate";
-        build = "dots-build";
         switch = "dots-switch";
-        upgrade = "dots-upgrade";
         maintain = "dots-maintain";
-        clean = "dots-clean";
         test-vm = "dots-test-vm";
-        dots-sync = "dots-workspace-sync";
         dots-status = "git status -sb";
-
-        doctor = "antigravity-superpowers doctor";
         sync-skills = "refresh-skills";
       };
 
